@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员日志 - {$siteName}</title>
+    <link rel="stylesheet" href="/static/admin/css/admin.css?v=5">
+    <link rel="stylesheet" href="/static/admin/css/hei-uikit.css?v=1">
+</head>
+<body data-can-detail="{$canDetail ? '1' : '0'}" data-can-del="{$canDel ? '1' : '0'}">
+<div class="fa-page">
+    <!-- 顶部赭橙主题编年史横幅 -->
+    <section class="gm-module-banner tone-ochre">
+        <span class="gm-corner gm-corner-tl"></span>
+        <span class="gm-corner gm-corner-tr"></span>
+        <span class="gm-corner gm-corner-bl"></span>
+        <span class="gm-corner gm-corner-br"></span>
+        <svg class="gm-banner-watermark" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.3">
+            <circle cx="60" cy="64" r="44"/>
+            <circle cx="60" cy="64" r="35" stroke-dasharray="3 4"/>
+            <rect x="52" y="10" width="16" height="9" rx="2"/>
+            <line x1="60" y1="64" x2="60" y2="38" stroke-width="2.2"/>
+            <line x1="60" y1="64" x2="82" y2="74" stroke-width="1.8"/>
+            <circle cx="60" cy="64" r="3.5" fill="currentColor"/>
+        </svg>
+
+        <div class="gm-banner-left">
+            <div class="gm-banner-emblem is-ochre">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                    <circle cx="12" cy="13" r="8"/>
+                    <polyline points="12 9 12 13 15 15"/>
+                    <path d="M9 2h6"/>
+                    <line x1="12" y1="2" x2="12" y2="5"/>
+                </svg>
+            </div>
+            <div>
+                <div class="gm-banner-title-row">
+                    <span class="gm-banner-num">04</span>
+                    <h1 class="gm-banner-title">操作审计编年史</h1>
+                    <span class="gm-micro-en">CHRONICLE AUDIT LOGS</span>
+                </div>
+                <p class="gm-banner-desc">自动记录后台登录、权限变更、账号管理与缓存清理等操作审计记录，敏感密码参数已自动脱敏。</p>
+            </div>
+        </div>
+
+        <div class="gm-banner-right">
+            <div class="gm-cameo-tip" data-quotes='["所有写操作请求报文均已完整归档，点击「详情」可展开格式化 JSON。","涉及 password、token 等敏感字段，系统都会自动脱敏为 ******。","遇到异常变更时，可以按账号、IP 或请求方式快速回溯排查。"]'>
+                <img class="gm-cameo-img" src="/static/admin/img/commander-avatar.jpg" alt="Vera">
+                <div>
+                    <div class="gm-cameo-role">✦ 档案官 · 薇拉提示</div>
+                    <div class="gm-cameo-text">所有写操作请求报文均已完整归档，点击「详情」可展开格式化 JSON。</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="fa-panel">
+        <div class="fa-panel-heading">
+            <div class="gm-panel-head-row" style="margin-bottom:10px;">
+                <h2 class="fa-panel-title">审计日志清单</h2>
+                <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="fa-nav-tabs">
+                <button type="button" class="fa-nav-tab is-active" data-method="ALL">
+                    <span>全部日志</span>
+                    <span class="fa-tab-count" id="cnt-all">0</span>
+                </button>
+                <button type="button" class="fa-nav-tab" data-method="POST">
+                    <span style="color:#B95825;">●</span>
+                    <span>POST 写操作</span>
+                    <span class="fa-tab-count" id="cnt-post">0</span>
+                </button>
+                <button type="button" class="fa-nav-tab" data-method="GET">
+                    <span style="color:#5E83AD;">●</span>
+                    <span>GET 请求</span>
+                    <span class="fa-tab-count" id="cnt-get">0</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="fa-panel-body">
+            <div class="fa-toolbar">
+                <div class="fa-toolbar-left">
+                    <button type="button" class="fa-btn fa-btn-dark" id="btn-refresh">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        <span>刷新</span>
+                    </button>
+                    {if $canDel}
+                    <button type="button" class="fa-btn fa-btn-danger" id="btn-batch-del" disabled>
+                        <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                        <span>批量删除</span>
+                    </button>
+                    {/if}
+                </div>
+                <div class="fa-toolbar-right">
+                    <input type="text" class="fa-search-input" id="search-keyword" placeholder="搜索账号 / 标题 / URL / IP">
+                    <button type="button" class="fa-btn fa-btn-default" id="btn-search">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <span>搜索</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="fa-table-wrap">
+                <table class="fa-table">
+                    <thead>
+                    <tr>
+                        <th style="width:40px;"><input type="checkbox" id="check-all"></th>
+                        <th style="width:64px;">ID</th>
+                        <th style="width:110px;">管理员</th>
+                        <th>操作标题</th>
+                        <th style="width:80px;">方式</th>
+                        <th class="text-left">请求地址</th>
+                        <th style="width:120px;">操作 IP</th>
+                        <th style="width:160px;">操作时间</th>
+                        <th style="width:150px;">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+
+            <div class="fa-pagination-bar">
+                <div id="page-info">加载中...</div>
+                <div class="fa-page-btns" id="page-btns"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 日志详情弹窗 -->
+<div class="fa-modal-backdrop" id="log-detail-modal">
+    <div class="fa-modal fa-modal-lg">
+        <div class="fa-modal-header">
+            <h3 class="fa-modal-title">操作日志详情 <span id="d-id"></span></h3>
+            <button type="button" class="fa-modal-close" data-close-modal="log-detail-modal">&times;</button>
+        </div>
+        <div class="fa-modal-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-bottom:14px;font-size:13px;">
+                <div><span style="color:var(--gm-muted);">操作账号：</span><strong id="d-user"></strong></div>
+                <div><span style="color:var(--gm-muted);">操作标题：</span><strong id="d-title"></strong></div>
+                <div><span style="color:var(--gm-muted);">请求方式：</span><strong id="d-method"></strong></div>
+                <div><span style="color:var(--gm-muted);">操作 IP：</span><strong id="d-ip"></strong></div>
+                <div style="grid-column:span 2;"><span style="color:var(--gm-muted);">请求地址：</span><span id="d-url" style="word-break:break-all;font-family:var(--gm-font-mono);color:var(--gm-brass-hi);"></span></div>
+                <div style="grid-column:span 2;"><span style="color:var(--gm-muted);">操作时间：</span><span id="d-time"></span></div>
+                <div style="grid-column:span 2;"><span style="color:var(--gm-muted);">User-Agent：</span><span id="d-ua" style="word-break:break-all;color:var(--gm-cream-dim);"></span></div>
+            </div>
+            <label class="fa-form-label">请求参数内容（已自动脱敏）</label>
+            <pre class="fa-pre" id="d-content"></pre>
+        </div>
+        <div class="fa-modal-footer">
+            <button type="button" class="fa-btn fa-btn-default" data-close-modal="log-detail-modal">关闭</button>
+        </div>
+    </div>
+</div>
+
+<script src="/static/admin/js/admin-table.js"></script>
+<script src="/static/admin/js/game-fx.js?v=2"></script>
+<script src="/static/admin/js/hei-uikit.js?v=1"></script>
+{literal}
+<script>
+window.PAGE_CONFIG = {
+    canDetail: document.body.dataset.canDetail === '1',
+    canDel: document.body.dataset.canDel === '1'
+};
+</script>
+{/literal}
+<script src="/static/admin/js/page-log.js"></script>
+</body>
+</html>

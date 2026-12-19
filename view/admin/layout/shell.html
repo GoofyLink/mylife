@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{$siteName} - 后台管理中心</title>
+    <link rel="stylesheet" href="/static/admin/css/admin.css?v=6">
+</head>
+<body class="fa-shell-body">
+<div class="fa-wrapper" id="fa-wrapper">
+    <!-- 左侧深色菜单栏 -->
+    <aside class="fa-sidebar">
+        <div class="fa-brand">
+            <svg class="gm-brand-crest" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4">
+                <circle cx="16" cy="16" r="10.5" stroke-opacity="0.7"/>
+                <circle cx="16" cy="16" r="6.5" stroke-opacity="0.45"/>
+                <path d="M16 2 L18.2 13.8 L30 16 L18.2 18.2 L16 30 L13.8 18.2 L2 16 L13.8 13.8 Z" fill="currentColor" fill-opacity="0.88" stroke="none"/>
+            </svg>
+            <span class="brand-full">{$siteName}</span>
+            <span class="brand-mini">✦</span>
+        </div>
+
+        <div class="fa-user-panel">
+            <div class="fa-avatar"><img src="/static/admin/img/commander-avatar.jpg" alt="Avatar"></div>
+            <div class="fa-user-meta">
+                <div class="fa-user-name">{$currentAdmin.nickname|default=$currentAdmin.username}</div>
+                <div class="fa-user-status">
+                    <span class="fa-online-dot"></span>
+                    <span>在线</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="fa-sidebar-search">
+            <div class="fa-search-box">
+                <input type="text" id="fa-menu-search" placeholder="搜索菜单" autocomplete="off">
+                <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+        </div>
+
+        <nav class="fa-menu-scroll" id="fa-sidebar-menu"></nav>
+
+        <div class="fa-sidebar-footer">
+            <strong>✦</strong> <span>HEITASK · ARCHIVE</span> <strong>✦</strong>
+        </div>
+    </aside>
+
+    <!-- 右侧主工作区 -->
+    <div class="fa-main">
+        <!-- 顶部导航与多标签页 -->
+        <header class="fa-topbar">
+            <div class="fa-topbar-left">
+                <button type="button" class="fa-toggle-btn" id="fa-toggle-sidebar" title="折叠/展开菜单">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <div class="fa-tabs-bar" id="fa-tabs-bar"></div>
+            </div>
+
+            <div class="fa-topbar-right">
+                <div class="gm-clock-capsule" title="指挥室标准时间">
+                    <span class="gm-pulse-dot"></span>
+                    <span id="gm-live-clock">--:--:--</span>
+                </div>
+
+                <button type="button" class="fa-top-action" id="fa-sfx-toggle" title="切换复古 UI 音效">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                    <span id="fa-sfx-label">音效</span>
+                </button>
+
+                <button type="button" class="fa-top-action" id="fa-fx-toggle" title="切换粒子与视差特效">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+                    <span id="fa-fx-label">特效</span>
+                </button>
+
+                <button type="button" class="fa-top-action" id="fa-bell-btn" title="系统提醒">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span class="fa-bell-dot" id="fa-bell-dot" style="display:none;"></span>
+                </button>
+
+                <a class="fa-top-action" href="/" target="_blank" title="访问前台主页">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>主页</span>
+                </a>
+
+                <button type="button" class="fa-top-action" id="fa-clear-cache" title="清除模板与缓存">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                    <span>清除缓存</span>
+                </button>
+
+                <button type="button" class="fa-top-action" id="fa-fullscreen-btn" title="全屏切换">
+                    <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                </button>
+
+                <div class="fa-dropdown">
+                    <button type="button" class="fa-top-action" data-dropdown-toggle>
+                        <span class="fa-avatar fa-avatar-sm"><img src="/static/admin/img/commander-avatar.jpg" alt="Avatar"></span>
+                        <span>{$currentAdmin.nickname|default=$currentAdmin.username}</span>
+                    </button>
+                    <div class="fa-dropdown-menu">
+                        <button type="button" class="fa-dropdown-item" id="fa-open-profile">
+                            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            <span>个人资料</span>
+                        </button>
+                        <div class="fa-dropdown-divider"></div>
+                        <a class="fa-dropdown-item" href="/admin/logout" style="color:#E89268;">
+                            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            <span>退出登录</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="fa-dropdown">
+                    <button type="button" class="fa-top-action" data-dropdown-toggle title="标签页操作">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    </button>
+                    <div class="fa-dropdown-menu">
+                        <button type="button" class="fa-dropdown-item" id="fa-tab-refresh">刷新当前标签</button>
+                        <button type="button" class="fa-dropdown-item" id="fa-tab-close-others">关闭其他标签</button>
+                        <button type="button" class="fa-dropdown-item" id="fa-tab-close-all">关闭全部标签</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- iframe 标签页容器 -->
+        <main class="fa-content-viewport" id="fa-viewport"></main>
+    </div>
+</div>
+
+<!-- 右上角浮动待办提醒卡片 -->
+<div class="fa-float-notice" id="fa-float-notice">
+    <button type="button" class="fa-float-close" id="fa-float-close">&times;</button>
+    <div class="fa-float-title" id="fa-float-title">系统提醒</div>
+    <div class="fa-float-sub" id="fa-float-sub">正在加载最新系统动态...</div>
+    <div class="fa-float-actions">
+        <button type="button" class="fa-float-btn" id="fa-float-view">立即查看</button>
+        <button type="button" class="fa-float-btn" id="fa-float-later">稍后处理</button>
+    </div>
+</div>
+
+<script>window.HEITASK_MENU_TREE = {$menuJson|raw};</script>
+<script src="/static/admin/js/admin-table.js"></script>
+<script src="/static/admin/js/game-fx.js?v=1"></script>
+<script src="/static/admin/js/admin-shell.js?v=3"></script>
+</body>
+</html>

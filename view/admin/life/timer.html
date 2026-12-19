@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人生计时 - {$siteName}</title>
+    <link rel="stylesheet" href="/static/admin/css/admin.css?v=7">
+    <link rel="stylesheet" href="/static/admin/css/hei-uikit.css?v=1">
+</head>
+<body>
+<div class="fa-page">
+
+    <!-- ================================================================
+         ZONE 1: 人生天文星盘实时计时舞台
+         ================================================================ -->
+    <section class="gm-timer-stage">
+        <span class="gm-corner gm-corner-tl"></span>
+        <span class="gm-corner gm-corner-tr"></span>
+        <span class="gm-corner gm-corner-bl"></span>
+        <span class="gm-corner gm-corner-br"></span>
+
+        <svg class="gm-timer-astrolabe gm-spin-slow" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1">
+            <circle cx="100" cy="100" r="92" stroke-dasharray="4 4"/>
+            <circle cx="100" cy="100" r="74"/>
+            <circle cx="100" cy="100" r="52" stroke-dasharray="2 5"/>
+            <line x1="100" y1="4" x2="100" y2="196"/>
+            <line x1="4" y1="100" x2="196" y2="100"/>
+            <path d="M100 18 L108 92 L182 100 L108 108 L100 182 L92 108 L18 100 L92 92 Z" fill="currentColor" fill-opacity="0.16"/>
+        </svg>
+
+        <div class="gm-timer-inner">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                <span class="gm-art-badge">✦ CHRONOMETER OF LIFE · 人生星盘计时器</span>
+            </div>
+            <h1 class="gm-gold-title" style="margin:6px 0 4px;font-size:26px;letter-spacing:2.5px;">
+                {$config.nickname} 已在这个世界漫游了
+            </h1>
+
+            {if !$config.has_birth}
+            <div id="demo-birth-tip" class="gm-alert-ochre" style="margin:8px auto 2px;max-width:560px;">
+                ✦ 当前使用演示生辰（1998-01-01），请在下方右侧「生辰星盘校准」设置您的真实出生日期，刷新后永久保存。
+            </div>
+            {/if}
+
+            <!-- 机械翻页风实时跳动大字 -->
+            <div class="gm-flip-grid">
+                <div class="gm-flip-unit"><div class="gm-flip-num" id="t-years">00</div><div class="gm-flip-label">年 · YRS</div></div>
+                <div class="gm-flip-unit"><div class="gm-flip-num" id="t-months">00</div><div class="gm-flip-label">月 · MON</div></div>
+                <div class="gm-flip-unit"><div class="gm-flip-num" id="t-days">00</div><div class="gm-flip-label">天 · DAY</div></div>
+                <div class="gm-flip-unit"><div class="gm-flip-num" id="t-hours">00</div><div class="gm-flip-label">时 · HRS</div></div>
+                <div class="gm-flip-unit"><div class="gm-flip-num" id="t-minutes">00</div><div class="gm-flip-label">分 · MIN</div></div>
+                <div class="gm-flip-unit is-accent"><div class="gm-flip-num" id="t-seconds">00</div><div class="gm-flip-label">秒 · SEC</div></div>
+            </div>
+
+            <!-- 累计换算胶囊 -->
+            <div class="gm-total-pills">
+                <span class="gm-total-chip">累计 <strong id="tot-days">0</strong> 天</span>
+                <span class="gm-total-chip">累计 <strong id="tot-hours">0</strong> 小时</span>
+                <span class="gm-total-chip">累计 <strong id="tot-minutes">0</strong> 分钟</span>
+                <span class="gm-total-chip">累计 <strong id="tot-seconds">0</strong> 秒</span>
+            </div>
+
+            <!-- 实时人生进度条 -->
+            <div class="gm-life-bar-box">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:12.5px;">
+                    <span style="color:var(--gm-cream-dim);" id="life-expect-label">按预期寿命 {$config.expect_age} 岁计算</span>
+                    <strong style="font-family:var(--gm-font-mono);color:var(--gm-cream-hi);font-size:14px;" id="life-pct-text">0.00000%</strong>
+                </div>
+                <div class="gm-ap-track" style="height:10px;margin-bottom:0;">
+                    <div class="gm-ap-fill" id="life-bar-fill" style="width:0%;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         ZONE 2: 4 项诗意生命刻度卡片
+         ================================================================ -->
+    <div class="fa-stat-grid">
+        <div class="fa-stat-card tone-amber" style="cursor:default;">
+            <div>
+                <div class="fa-stat-label" id="bday-age">距离下一次生日</div>
+                <div class="fa-stat-value" id="bday-days" style="font-size:26px;">0 天</div>
+                <div class="fa-stat-sub" id="bday-sub">--</div>
+            </div>
+            <div class="fa-stat-icon ring-ochre">
+                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M12 7v4"/></svg>
+            </div>
+        </div>
+
+        <div class="fa-stat-card tone-red" style="cursor:default;">
+            <div>
+                <div class="fa-stat-label">心脏大约已跳动</div>
+                <div class="fa-stat-value" id="stat-hearts" style="font-size:22px;">0</div>
+                <div class="fa-stat-sub">按均速 72 次/分 实时跳动</div>
+            </div>
+            <div class="fa-stat-icon ring-umber">
+                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+        </div>
+
+        <div class="fa-stat-card tone-blue" style="cursor:default;">
+            <div>
+                <div class="fa-stat-label">随地球绕太阳公转</div>
+                <div class="fa-stat-value" id="stat-orbits" style="font-size:25px;">0 圈</div>
+                <div class="fa-stat-sub" id="stat-km">--</div>
+            </div>
+            <div class="fa-stat-icon ring-navy">
+                <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="4"/></svg>
+            </div>
+        </div>
+
+        <div class="fa-stat-card tone-green" style="cursor:default;">
+            <div>
+                <div class="fa-stat-label">大约已呼吸次数</div>
+                <div class="fa-stat-value" id="stat-breaths" style="font-size:22px;">0</div>
+                <div class="fa-stat-sub">每一次呼吸都是崭新的此刻</div>
+            </div>
+            <div class="fa-stat-icon ring-brass">
+                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================
+         ZONE 3: 左栏人生周历星图 (Life in Weeks) + 右栏生辰校准与纪念日
+         ================================================================ -->
+    <div class="fa-grid-2" style="grid-template-columns:1.45fr 1fr;">
+        <!-- 左栏：人生周历星图 -->
+        <div class="fa-panel">
+            <div class="fa-panel-heading" style="padding-bottom:14px;">
+                <div class="gm-panel-head-row">
+                    <div>
+                        <h2 class="fa-panel-title">人生周历星图 (Life in Weeks)</h2>
+                        <p class="fa-panel-desc" style="margin-bottom:0;" id="weeks-summary">每一颗方格代表生命中的 1 周，共 52 列 / 年</p>
+                    </div>
+                    <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+                </div>
+            </div>
+            <div class="fa-panel-body">
+                <div class="gm-weeks-canvas-wrap">
+                    <canvas id="life-weeks-canvas"></canvas>
+                </div>
+                <div class="gm-weeks-legend">
+                    <div>
+                        <span style="margin-right:12px;"><i class="gm-legend-dot" style="background:#A8844D;"></i>已度过</span>
+                        <span style="margin-right:12px;"><i class="gm-legend-dot" style="background:#E7D8B5;border:1px solid #B95825;"></i>正在经历的本周</span>
+                        <span><i class="gm-legend-dot" style="background:#251C17;border:1px solid rgba(168,132,77,.45);"></i>未来时光</span>
+                    </div>
+                    <div id="weeks-hover-tip" style="color:var(--gm-brass-hi);font-family:var(--gm-font-mono);">将鼠标移到星格上查看对应周次</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右栏：生辰校准 + 即将到来的整万天纪念日 + 剩余时光沙盘 -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="fa-panel">
+                <div class="fa-panel-heading" style="padding-bottom:14px;">
+                    <div class="gm-panel-head-row">
+                        <div>
+                            <h2 class="fa-panel-title">生辰星盘校准</h2>
+                            <p class="fa-panel-desc" style="margin-bottom:0;">保存在您的本地 heitask 数据库档案中</p>
+                        </div>
+                        <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+                    </div>
+                </div>
+                <div class="fa-panel-body">
+                    <form id="birth-form">
+                        <div class="fa-form-row">
+                            <div class="fa-form-group">
+                                <label class="fa-form-label" for="f-birth-date">出生日期 <span class="req">*</span></label>
+                                <input class="fa-input" id="f-birth-date" type="date" value="{$config.birth_date}" required>
+                            </div>
+                            <div class="fa-form-group">
+                                <label class="fa-form-label" for="f-birth-time">出生时刻（选填）</label>
+                                <input class="fa-input" id="f-birth-time" type="time" value="{$config.birth_time}">
+                            </div>
+                        </div>
+                        <div class="fa-form-group">
+                            <label class="fa-form-label" for="f-expect-age">预期寿命刻度（岁）</label>
+                            <input class="fa-input" id="f-expect-age" type="number" min="30" max="150" value="{$config.expect_age}">
+                            <div class="fa-form-help">用于绘制人生周历星图与进度条（默认 80 岁，可自定义至 120 岁）</div>
+                        </div>
+                        <button type="submit" class="fa-btn fa-btn-success" style="width:100%;height:36px;">✦ 校准并保存生辰星盘</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="fa-panel">
+                <div class="fa-panel-heading" style="padding-bottom:12px;">
+                    <h2 class="fa-panel-title">即将抵达的生命纪念日</h2>
+                </div>
+                <div class="fa-panel-body">
+                    <div class="gm-strip-list" id="milestone-list"></div>
+                </div>
+            </div>
+
+            <div class="fa-panel">
+                <div class="fa-panel-heading" style="padding-bottom:12px;">
+                    <h2 class="fa-panel-title">剩余时光换算沙盘</h2>
+                </div>
+                <div class="fa-panel-body" style="padding-top:8px;">
+                    <div class="gm-kv-row"><span class="gm-kv-label">✦ 剩余周末数量</span><span class="gm-kv-val" id="rem-weekends">--</span></div>
+                    <div class="gm-kv-row"><span class="gm-kv-label">✦ 还能遇见多少个盛夏</span><span class="gm-kv-val" id="rem-summers">--</span></div>
+                    <div class="gm-kv-row"><span class="gm-kv-label">✦ 预计可用清醒时长</span><span class="gm-kv-val" id="rem-awake">--</span></div>
+                    <div style="margin-top:12px;">
+                        <div class="gm-cameo-tip" style="max-width:100%;" data-quotes='["时间不是用来焦虑的倒计时，而是提醒我们把每一周都活成想要的样子。","把心愿放进主线战役，今天的一点小行动就会点亮这一周的星格。","欢迎来到崭新的一秒，指挥官。"]'>
+                            <img class="gm-cameo-img" src="/static/admin/img/commander-avatar.jpg" alt="Vera">
+                            <div>
+                                <div class="gm-cameo-role">✦ 档案官 · 薇拉寄语</div>
+                                <div class="gm-cameo-text">时间不是用来焦虑的倒计时，而是提醒我们把每一周都活成想要的样子。</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>window.LIFE_TIMER_CONFIG = {$configJson|raw};</script>
+<script src="/static/admin/js/admin-table.js"></script>
+<script src="/static/admin/js/game-fx.js?v=2"></script>
+<script src="/static/admin/js/hei-uikit.js?v=1"></script>
+<script src="/static/admin/js/life-timer.js?v=1"></script>
+</body>
+</html>

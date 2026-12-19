@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人资料 - {$siteName}</title>
+    <link rel="stylesheet" href="/static/admin/css/admin.css?v=5">
+    <link rel="stylesheet" href="/static/admin/css/hei-uikit.css?v=1">
+</head>
+<body>
+<div class="fa-page">
+
+    <!-- 指挥官个人档案头图（对标参考图 3 角色档案页） -->
+    <section class="gm-profile-hero">
+        <span class="gm-corner gm-corner-tl"></span>
+        <span class="gm-corner gm-corner-tr"></span>
+        <span class="gm-corner gm-corner-bl"></span>
+        <span class="gm-corner gm-corner-br"></span>
+
+        <svg class="gm-banner-watermark gm-spin-slow" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="60" cy="60" r="52" stroke-dasharray="4 4"/>
+            <circle cx="60" cy="60" r="38"/>
+            <path d="M60 4 L66 54 L116 60 L66 66 L60 116 L54 66 L4 60 L54 54 Z" fill="currentColor" fill-opacity="0.22"/>
+        </svg>
+
+        <div class="gm-profile-main">
+            <div class="gm-profile-avatar-wrap">
+                <div class="gm-profile-orbit"></div>
+                <img class="gm-profile-avatar" src="/static/admin/img/commander-avatar.jpg" alt="Commander Portrait">
+            </div>
+            <div>
+                <div class="gm-micro-en" style="margin-bottom:4px;">COMMANDER DOSSIER · 指挥官个人档案</div>
+                <h1 class="gm-profile-name">{$currentAdmin.nickname|default=$currentAdmin.username}</h1>
+                <div class="gm-profile-meta">
+                    <span class="fa-pill fa-pill-danger">{:implode(' · ', $currentAdmin['group_names'] ?: ['未分配'])}</span>
+                    <span class="fa-pill fa-pill-slate">账号：{$currentAdmin.username}</span>
+                    <span class="fa-pill fa-pill-blue">IP：{$currentAdmin.login_ip|default='127.0.0.1'}</span>
+                    <span>最近登录：{$currentAdmin.login_time|default='当前会话'}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="gm-wax-seal">
+            <div style="text-align:right;">
+                <div class="gm-micro-en">SECURITY CLEARANCE</div>
+                <div style="font-family:var(--gm-font-serif);font-size:15px;font-weight:700;color:var(--gm-cream-hi);margin-top:3px;">
+                    {if $currentAdmin.is_super}最高指挥权限 (*){else /}授权执勤成员{/if}
+                </div>
+                <div style="font-size:11.5px;color:var(--gm-muted);margin-top:3px;">近期记录 {:count($myLogs)} 条操作</div>
+            </div>
+            <div class="gm-seal-stamp">
+                <strong>已认证</strong>
+                <small>VERIFIED</small>
+            </div>
+        </div>
+    </section>
+
+    <div class="fa-grid-2" style="grid-template-columns:1fr 1.35fr;">
+        <!-- 个人资料与密匙修改 -->
+        <div class="fa-panel">
+            <div class="fa-panel-heading" style="padding-bottom:14px;">
+                <div class="gm-panel-head-row">
+                    <div>
+                        <h2 class="fa-panel-title">档案资料与通行密匙</h2>
+                        <p class="fa-panel-desc" style="margin-bottom:0;">修改显示昵称、联系方式或重置登录密码</p>
+                    </div>
+                    <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+                </div>
+            </div>
+            <div class="fa-panel-body">
+                <form id="profile-form">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label">✦ 登录账号</label>
+                        <input class="fa-input" type="text" value="{$currentAdmin.username}" disabled>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label">✦ 所属角色组</label>
+                        <input class="fa-input" type="text" value="{:implode('、', $currentAdmin['group_names'] ?: ['未分配'])}" disabled>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="nickname">✦ 昵称 <span class="req">*</span></label>
+                        <input class="fa-input" id="nickname" type="text" value="{$currentAdmin.nickname}" required>
+                    </div>
+                    <div class="fa-form-row">
+                        <div class="fa-form-group">
+                            <label class="fa-form-label" for="email">电子邮箱</label>
+                            <input class="fa-input" id="email" type="email" value="{$currentAdmin.email}">
+                        </div>
+                        <div class="fa-form-group">
+                            <label class="fa-form-label" for="mobile">手机号</label>
+                            <input class="fa-input" id="mobile" type="text" value="{$currentAdmin.mobile}">
+                        </div>
+                    </div>
+                    <div class="fa-form-row">
+                        <div class="fa-form-group">
+                            <label class="fa-form-label" for="old_password">原密匙（密码）</label>
+                            <input class="fa-input" id="old_password" type="password" placeholder="不修改密码可留空">
+                        </div>
+                        <div class="fa-form-group">
+                            <label class="fa-form-label" for="new_password">新密匙（密码）</label>
+                            <input class="fa-input" id="new_password" type="password" placeholder="至少 6 位，留空不修改">
+                        </div>
+                    </div>
+                    {if $canUpdate}
+                    <button type="submit" class="fa-btn fa-btn-success" style="height:36px;padding:0 22px;">保存档案变更</button>
+                    {else /}
+                    <span class="fa-pill fa-pill-muted">当前角色仅支持查看</span>
+                    {/if}
+                </form>
+            </div>
+        </div>
+
+        <!-- 个人近期操作流水（票据任务条风格） -->
+        <div class="fa-panel">
+            <div class="fa-panel-heading" style="padding-bottom:14px;">
+                <div class="gm-panel-head-row">
+                    <div>
+                        <h2 class="fa-panel-title">个人执勤编年史</h2>
+                        <p class="fa-panel-desc" style="margin-bottom:0;">最近 10 条当前账号的操作审计记录</p>
+                    </div>
+                    <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+                </div>
+            </div>
+            <div class="fa-panel-body">
+                <div class="gm-strip-list">
+                    {volist name="myLogs" id="log"}
+                    <div class="gm-strip-row">
+                        <div class="gm-strip-main">
+                            <span class="gm-strip-pip {if $log.method != 'POST'}is-get{/if}"></span>
+                            <div class="gm-strip-info">
+                                <div class="gm-strip-title">
+                                    <span>{$log.title}</span>
+                                    <span class="fa-pill fa-pill-slate" style="padding:1px 7px;font-size:11px;">IP {$log.ip}</span>
+                                </div>
+                                <div class="gm-strip-meta">
+                                    <span>#{$log.id}</span>
+                                    <span>{$log.create_time}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {/volist}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/admin/js/admin-table.js"></script>
+<script src="/static/admin/js/game-fx.js?v=2"></script>
+<script src="/static/admin/js/hei-uikit.js?v=1"></script>
+{literal}
+<script>
+    document.getElementById('profile-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        try {
+            const res = await HeiUI.request('/admin/profile', {
+                method: 'POST',
+                data: {
+                    nickname: document.getElementById('nickname').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    mobile: document.getElementById('mobile').value.trim(),
+                    old_password: document.getElementById('old_password').value,
+                    new_password: document.getElementById('new_password').value
+                }
+            });
+            HeiUI.toast(res.msg || '保存成功', 'success');
+            document.getElementById('old_password').value = '';
+            document.getElementById('new_password').value = '';
+        } catch (err) {}
+    });
+</script>
+{/literal}
+</body>
+</html>

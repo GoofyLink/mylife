@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奖励商城与背包 - {$siteName}</title>
+    <link rel="stylesheet" href="/static/admin/css/admin.css?v=6">
+    <link rel="stylesheet" href="/static/admin/css/hei-uikit.css?v=1">
+</head>
+<body>
+<div class="fa-page">
+    <!-- 顶部商城横幅 -->
+    <section class="gm-module-banner tone-brass">
+        <span class="gm-corner gm-corner-tl"></span>
+        <span class="gm-corner gm-corner-tr"></span>
+        <span class="gm-corner gm-corner-bl"></span>
+        <span class="gm-corner gm-corner-br"></span>
+        <svg class="gm-banner-watermark gm-spin-slow" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="60" cy="60" r="50"/>
+            <circle cx="60" cy="60" r="34" stroke-dasharray="4 4"/>
+            <path d="M60 12 L68 52 L108 60 L68 68 L60 108 L52 68 L12 60 L52 52 Z" fill="currentColor" fill-opacity="0.22"/>
+        </svg>
+
+        <div class="gm-banner-left">
+            <div class="gm-banner-emblem is-brass">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <path d="M16 10a4 4 0 0 1-8 0"/>
+                </svg>
+            </div>
+            <div>
+                <div class="gm-banner-title-row">
+                    <span class="gm-banner-num">03</span>
+                    <h1 class="gm-banner-title">自我奖励商城与仓库</h1>
+                    <span class="gm-micro-en">REWARD SHOP &amp; INVENTORY</span>
+                </div>
+                <p class="gm-banner-desc">
+                    <span class="fa-pill fa-pill-warning" style="margin-right:6px;">可用金币：<strong id="shop-gold">{$profile.gold}</strong></span>
+                    <span class="fa-pill fa-pill-blue" style="margin-right:6px;">可用星钻：<strong id="shop-gems">{$profile.gems}</strong></span>
+                    <span class="fa-pill fa-pill-success">背包待享用：<strong id="shop-bag-cnt">{$profile.bag_unused}</strong> 件</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="gm-banner-right">
+            <div class="gm-cameo-tip" data-quotes='["自律不是苦行僧，赚到金币就大胆兑换一杯好咖啡或一场电影犒劳自己吧！","大额心愿可以设置用「星钻」兑换，靠达成主线战役赢取星钻更有仪式感。","兑换后的奖励会放进背包，真正享用时再来点一下「核销使用」吧！"]'>
+                <img class="gm-cameo-img" src="/static/admin/img/commander-avatar.jpg" alt="Vera">
+                <div>
+                    <div class="gm-cameo-role">✦ 档案官 · 薇拉提示</div>
+                    <div class="gm-cameo-text">自律不是苦行僧，赚到金币就大胆兑换一杯好咖啡或一场电影犒劳自己吧！</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="fa-panel">
+        <div class="fa-panel-heading">
+            <div class="gm-panel-head-row" style="margin-bottom:10px;">
+                <h2 class="fa-panel-title">商城与仓库</h2>
+                <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="fa-nav-tabs">
+                <button type="button" class="fa-nav-tab is-active" data-tab="shop">
+                    <span>奖励商城</span><span class="fa-tab-count" id="cnt-shop">0</span>
+                </button>
+                <button type="button" class="fa-nav-tab" data-tab="bag">
+                    <span>我的背包</span><span class="fa-tab-count" id="cnt-bag">0</span>
+                </button>
+                <button type="button" class="fa-nav-tab" data-tab="ledger">
+                    <span>收支流水</span><span class="fa-tab-count" id="cnt-ledger">0</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="fa-panel-body">
+            <div class="fa-toolbar">
+                <div class="fa-toolbar-left">
+                    <button type="button" class="fa-btn fa-btn-dark" id="btn-refresh">刷新</button>
+                    <button type="button" class="fa-btn fa-btn-success" id="btn-add">✦ 上架新奖励</button>
+                </div>
+            </div>
+
+            <div id="pane-shop">
+                <div class="gm-shop-grid" id="shop-grid"></div>
+            </div>
+
+            <div id="pane-bag" style="display:none;">
+                <div class="gm-strip-list" id="bag-list"></div>
+            </div>
+
+            <div id="pane-ledger" style="display:none;">
+                <div class="fa-table-wrap">
+                    <table class="fa-table">
+                        <thead>
+                        <tr>
+                            <th style="width:85px;">币种</th>
+                            <th style="width:95px;">变动</th>
+                            <th style="width:95px;">结余</th>
+                            <th style="width:120px;">来源</th>
+                            <th class="text-left">说明</th>
+                            <th style="width:165px;">时间</th>
+                        </tr>
+                        </thead>
+                        <tbody id="shop-ledger-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 上架/编辑奖励弹窗 -->
+<div class="fa-modal-backdrop" id="reward-modal">
+    <div class="fa-modal">
+        <div class="fa-modal-header">
+            <h3 class="fa-modal-title" id="modal-title">上架新奖励</h3>
+            <button type="button" class="fa-modal-close" data-close-modal="reward-modal">&times;</button>
+        </div>
+        <form id="reward-form">
+            <input type="hidden" id="f-id">
+            <div class="fa-modal-body">
+                <div class="fa-form-group">
+                    <label class="fa-form-label" for="f-title">奖励名称 <span class="req">*</span></label>
+                    <input class="fa-input" id="f-title" type="text" placeholder="如：周末看一场 IMAX 电影" required>
+                </div>
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-category">分类标签</label>
+                        <input class="fa-input" id="f-category" type="text" value="日常犒劳">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-limit">限购周期</label>
+                        <select class="fa-select" id="f-limit">
+                            <option value="unlimited">不限次数</option>
+                            <option value="daily">每日限兑 1 次</option>
+                            <option value="weekly">每周限兑 1 次</option>
+                            <option value="once">终极心愿（限兑 1 次）</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-cost-type">消耗币种</label>
+                        <select class="fa-select" id="f-cost-type">
+                            <option value="gold">行动金币 (Gold)</option>
+                            <option value="gems">成就星钻 (Gems)</option>
+                        </select>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-cost-amount">兑换价格</label>
+                        <input class="fa-input" id="f-cost-amount" type="number" min="1" value="80" required>
+                    </div>
+                </div>
+                <div class="fa-form-group" style="margin-bottom:0;">
+                    <label class="fa-form-label" for="f-desc">奖励说明</label>
+                    <textarea class="fa-textarea" id="f-desc" rows="2" placeholder="写下兑现这份犒劳时的美好场景"></textarea>
+                </div>
+            </div>
+            <div class="fa-modal-footer">
+                <button type="button" class="fa-btn fa-btn-default" data-close-modal="reward-modal">取消</button>
+                <button type="submit" class="fa-btn fa-btn-success">确认上架</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/static/admin/js/admin-table.js"></script>
+<script src="/static/admin/js/game-fx.js?v=2"></script>
+<script src="/static/admin/js/hei-uikit.js?v=1"></script>
+<script src="/static/admin/js/life-shop.js?v=1"></script>
+</body>
+</html>

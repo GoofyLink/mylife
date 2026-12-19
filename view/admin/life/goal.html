@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主线战役 - {$siteName}</title>
+    <link rel="stylesheet" href="/static/admin/css/admin.css?v=6">
+    <link rel="stylesheet" href="/static/admin/css/hei-uikit.css?v=1">
+</head>
+<body>
+<div class="fa-page">
+    <section class="gm-module-banner tone-navy">
+        <span class="gm-corner gm-corner-tl"></span>
+        <span class="gm-corner gm-corner-tr"></span>
+        <span class="gm-corner gm-corner-bl"></span>
+        <span class="gm-corner gm-corner-br"></span>
+        <svg class="gm-banner-watermark" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.3">
+            <path d="M60 10 L102 26 V60 C102 88 84 106 60 114 C36 106 18 88 18 60 V26 Z"/>
+            <path d="M60 32 L66 54 L88 60 L66 66 L60 88 L54 66 L32 60 L54 54 Z" fill="currentColor" fill-opacity="0.25"/>
+        </svg>
+
+        <div class="gm-banner-left">
+            <div class="gm-banner-emblem is-navy">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                    <line x1="4" y1="22" x2="4" y2="15"/>
+                </svg>
+            </div>
+            <div>
+                <div class="gm-banner-title-row">
+                    <span class="gm-banner-num">04</span>
+                    <h1 class="gm-banner-title">人生主线战役</h1>
+                    <span class="gm-micro-en">LONG-TERM CAMPAIGNS &amp; OKR</span>
+                </div>
+                <p class="gm-banner-desc">设定季度/年度核心大目标，关联委托子任务自动推进进度，达成后一次性赢得高额星钻与经验。</p>
+            </div>
+        </div>
+
+        <div class="gm-banner-right">
+            <div class="gm-cameo-tip" data-quotes='["把宏大目标设为「主线战役」，再到委托大厅添加关联任务，进度就会自动推进！","建议同一时期聚焦 2~3 个核心战役，贪多反而容易分散精力。","战役凯旋时会一次性赠送大量星钻和 +8 点对应属性哦！"]'>
+                <img class="gm-cameo-img" src="/static/admin/img/commander-avatar.jpg" alt="Vera">
+                <div>
+                    <div class="gm-cameo-role">✦ 档案官 · 薇拉提示</div>
+                    <div class="gm-cameo-text">把宏大目标设为「主线战役」，再到委托大厅添加关联任务，进度就会自动推进！</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="fa-panel">
+        <div class="fa-panel-heading">
+            <div class="gm-panel-head-row" style="margin-bottom:10px;">
+                <h2 class="fa-panel-title">战役沙盘</h2>
+                <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="fa-nav-tabs">
+                <button type="button" class="fa-nav-tab is-active" data-status="all">全部战役</button>
+                <button type="button" class="fa-nav-tab" data-status="1">进行中</button>
+                <button type="button" class="fa-nav-tab" data-status="2">已凯旋</button>
+            </div>
+        </div>
+
+        <div class="fa-panel-body">
+            <div class="fa-toolbar">
+                <div class="fa-toolbar-left">
+                    <button type="button" class="fa-btn fa-btn-dark" id="btn-refresh">刷新</button>
+                    <button type="button" class="fa-btn fa-btn-success" id="btn-add">✦ 开启新战役</button>
+                </div>
+            </div>
+            <div class="gm-shop-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));" id="goal-list"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加/编辑主线战役弹窗 -->
+<div class="fa-modal-backdrop" id="goal-modal">
+    <div class="fa-modal">
+        <div class="fa-modal-header">
+            <h3 class="fa-modal-title" id="modal-title">开启新主线战役</h3>
+            <button type="button" class="fa-modal-close" data-close-modal="goal-modal">&times;</button>
+        </div>
+        <form id="goal-form">
+            <input type="hidden" id="f-id">
+            <div class="fa-modal-body">
+                <div class="fa-form-group">
+                    <label class="fa-form-label" for="f-title">战役名称 <span class="req">*</span></label>
+                    <input class="fa-input" id="f-title" type="text" placeholder="如：本季度减脂 10 斤 / 通过某资格考试" required>
+                </div>
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-attr">核心归属属性</label>
+                        <select class="fa-select" id="f-attr">
+                            {volist name="attrMeta" id="m"}
+                            <option value="{$m.key}">{$m.name} ({$m.en})</option>
+                            {/volist}
+                        </select>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-deadline">截止日期</label>
+                        <input class="fa-input" id="f-deadline" type="date">
+                    </div>
+                </div>
+                <div class="fa-form-group">
+                    <label class="fa-form-label" for="f-progress">当前进度 (0~99%，可手动微调)</label>
+                    <input class="fa-input" id="f-progress" type="number" min="0" max="99" value="0">
+                </div>
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-exp">凯旋经验 (EXP)</label>
+                        <input class="fa-input" id="f-exp" type="number" value="300">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-gold">凯旋金币</label>
+                        <input class="fa-input" id="f-gold" type="number" value="200">
+                    </div>
+                </div>
+                <div class="fa-form-row" style="margin-bottom:0;">
+                    <div class="fa-form-group" style="margin-bottom:0;">
+                        <label class="fa-form-label" for="f-gems">凯旋星钻</label>
+                        <input class="fa-input" id="f-gems" type="number" value="5">
+                    </div>
+                    <div class="fa-form-group" style="margin-bottom:0;">
+                        <label class="fa-form-label" for="f-desc">目标详述</label>
+                        <input class="fa-input" id="f-desc" type="text" placeholder="关键里程碑说明">
+                    </div>
+                </div>
+            </div>
+            <div class="fa-modal-footer">
+                <button type="button" class="fa-btn fa-btn-default" data-close-modal="goal-modal">取消</button>
+                <button type="submit" class="fa-btn fa-btn-success">保存战役</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/static/admin/js/admin-table.js"></script>
+<script src="/static/admin/js/game-fx.js?v=2"></script>
+<script src="/static/admin/js/hei-uikit.js?v=1"></script>
+<script src="/static/admin/js/life-goal.js?v=1"></script>
+</body>
+</html>

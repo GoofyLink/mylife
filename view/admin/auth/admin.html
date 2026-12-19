@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员管理 - {$siteName}</title>
+    <link rel="stylesheet" href="/static/admin/css/admin.css?v=5">
+    <link rel="stylesheet" href="/static/admin/css/hei-uikit.css?v=1">
+</head>
+<body data-can-add="{$canAdd ? '1' : '0'}" data-can-edit="{$canEdit ? '1' : '0'}" data-can-del="{$canDel ? '1' : '0'}">
+<div class="fa-page">
+    <!-- 顶部游戏主题档案横幅 -->
+    <section class="gm-module-banner">
+        <span class="gm-corner gm-corner-tl"></span>
+        <span class="gm-corner gm-corner-tr"></span>
+        <span class="gm-corner gm-corner-bl"></span>
+        <span class="gm-corner gm-corner-br"></span>
+        <svg class="gm-banner-watermark gm-spin-slow" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="60" cy="60" r="52" stroke-dasharray="4 4"/>
+            <circle cx="60" cy="60" r="36"/>
+            <path d="M60 6 L65 55 L114 60 L65 65 L60 114 L55 65 L6 60 L55 55 Z" fill="currentColor" fill-opacity="0.22"/>
+        </svg>
+
+        <div class="gm-banner-left">
+            <div class="gm-banner-emblem">
+                <img src="/static/admin/img/commander-avatar.jpg" alt="Roster Emblem">
+            </div>
+            <div>
+                <div class="gm-banner-title-row">
+                    <span class="gm-banner-num">01</span>
+                    <h1 class="gm-banner-title">管理员花名册</h1>
+                    <span class="gm-micro-en">STAFF &amp; COMMANDER ROSTER</span>
+                </div>
+                <p class="gm-banner-desc">管理系统后台账号、所属角色组与启用状态，默认超级管理员账号（ID=1）受系统保护。</p>
+            </div>
+        </div>
+
+        <div class="gm-banner-right">
+            <div class="gm-cameo-tip" data-quotes='["支持为单名管理员同时绑定多个角色组，禁用后将立即拦截登录。","点击账号旁边的复制图标，可以一键复制管理员账号。","提示：ID=1 的默认超级管理员和当前登录账号受系统防误删保护。"]'>
+                <img class="gm-cameo-img" src="/static/admin/img/commander-avatar.jpg" alt="Vera">
+                <div>
+                    <div class="gm-cameo-role">✦ 档案官 · 薇拉提示</div>
+                    <div class="gm-cameo-text">支持为单名管理员同时绑定多个角色组，禁用后将立即拦截登录。</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="fa-panel">
+        <div class="fa-panel-heading">
+            <div class="gm-panel-head-row" style="margin-bottom:10px;">
+                <h2 class="fa-panel-title">在编人员列表</h2>
+                <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="fa-nav-tabs">
+                <button type="button" class="fa-nav-tab is-active" data-status="all">
+                    <span>全部管理员</span>
+                    <span class="fa-tab-count" id="cnt-all">0</span>
+                </button>
+                <button type="button" class="fa-nav-tab" data-status="1">
+                    <span style="color:#6BBF8A;">●</span>
+                    <span>正常</span>
+                    <span class="fa-tab-count" id="cnt-normal">0</span>
+                </button>
+                <button type="button" class="fa-nav-tab" data-status="0">
+                    <span style="color:#B95825;">●</span>
+                    <span>已禁用</span>
+                    <span class="fa-tab-count" id="cnt-disabled">0</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="fa-panel-body">
+            <div class="fa-toolbar">
+                <div class="fa-toolbar-left">
+                    <button type="button" class="fa-btn fa-btn-dark" id="btn-refresh">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        <span>刷新</span>
+                    </button>
+                    {if $canAdd}
+                    <button type="button" class="fa-btn fa-btn-success" id="btn-add">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>添加</span>
+                    </button>
+                    {/if}
+                    {if $canDel}
+                    <button type="button" class="fa-btn fa-btn-danger" id="btn-batch-del" disabled>
+                        <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                        <span>删除</span>
+                    </button>
+                    {/if}
+                </div>
+                <div class="fa-toolbar-right">
+                    <input type="text" class="fa-search-input" id="search-keyword" placeholder="搜索账号 / 昵称 / 手机号">
+                    <button type="button" class="fa-btn fa-btn-default" id="btn-search">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <span>搜索</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="fa-table-wrap">
+                <table class="fa-table">
+                    <thead>
+                    <tr>
+                        <th style="width:40px;"><input type="checkbox" id="check-all"></th>
+                        <th style="width:64px;">ID</th>
+                        <th>登录账号</th>
+                        <th>昵称</th>
+                        <th>所属角色组</th>
+                        <th>手机号</th>
+                        <th>状态</th>
+                        <th>最后登录时间</th>
+                        <th style="width:210px;">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+            </div>
+
+            <div class="fa-pagination-bar">
+                <div id="page-info">加载中...</div>
+                <div class="fa-page-btns" id="page-btns"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加/编辑管理员弹窗 -->
+<div class="fa-modal-backdrop" id="admin-modal">
+    <div class="fa-modal">
+        <div class="fa-modal-header">
+            <h3 class="fa-modal-title" id="modal-title">添加管理员</h3>
+            <button type="button" class="fa-modal-close" data-close-modal="admin-modal">&times;</button>
+        </div>
+        <form id="admin-form">
+            <input type="hidden" id="f-id">
+            <div class="fa-modal-body">
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-username">登录账号 <span class="req">*</span></label>
+                        <input class="fa-input" id="f-username" type="text" placeholder="3~30位字母/数字/下划线" required>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-nickname">昵称 <span class="req">*</span></label>
+                        <input class="fa-input" id="f-nickname" type="text" placeholder="管理员显示名称" required>
+                    </div>
+                </div>
+                <div class="fa-form-group">
+                    <label class="fa-form-label" for="f-password">登录密码</label>
+                    <input class="fa-input" id="f-password" type="password" placeholder="至少 6 位字符">
+                    <div class="fa-form-help" id="f-password-help">请设置初始登录密码（至少 6 位）</div>
+                </div>
+                <div class="fa-form-group">
+                    <label class="fa-form-label">所属角色组 <span class="req">*</span></label>
+                    <div class="fa-check-group" id="f-groups">
+                        {volist name="groups" id="g"}
+                        <label class="fa-check-item">
+                            <input type="checkbox" value="{$g.id}">
+                            <span>{$g.name}</span>
+                        </label>
+                        {/volist}
+                    </div>
+                </div>
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-mobile">手机号</label>
+                        <input class="fa-input" id="f-mobile" type="text" placeholder="选填">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-email">电子邮箱</label>
+                        <input class="fa-input" id="f-email" type="email" placeholder="选填">
+                    </div>
+                </div>
+                <div class="fa-form-group" style="margin-bottom:0;">
+                    <label class="fa-form-label" for="f-status">账号状态</label>
+                    <select class="fa-select" id="f-status">
+                        <option value="1">正常（允许登录）</option>
+                        <option value="0">禁用（禁止登录）</option>
+                    </select>
+                </div>
+            </div>
+            <div class="fa-modal-footer">
+                <button type="button" class="fa-btn fa-btn-default" data-close-modal="admin-modal">取消</button>
+                <button type="submit" class="fa-btn fa-btn-success">保存提交</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/static/admin/js/admin-table.js"></script>
+<script src="/static/admin/js/game-fx.js?v=2"></script>
+<script src="/static/admin/js/hei-uikit.js?v=1"></script>
+{literal}
+<script>
+window.PAGE_CONFIG = {
+    canAdd: document.body.dataset.canAdd === '1',
+    canEdit: document.body.dataset.canEdit === '1',
+    canDel: document.body.dataset.canDel === '1'
+};
+</script>
+{/literal}
+<script src="/static/admin/js/page-admin.js"></script>
+</body>
+</html>

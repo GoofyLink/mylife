@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>羁绊星环 - {$siteName}</title>
+    <link rel="stylesheet" href="/static/admin/css/admin.css?v=9">
+    <link rel="stylesheet" href="/static/admin/css/hei-uikit.css?v=1">
+</head>
+<body>
+<div class="fa-page">
+
+    <!-- 顶部羁绊星环主题横幅 -->
+    <section class="gm-module-banner tone-ochre">
+        <span class="gm-corner gm-corner-tl"></span>
+        <span class="gm-corner gm-corner-tr"></span>
+        <span class="gm-corner gm-corner-bl"></span>
+        <span class="gm-corner gm-corner-br"></span>
+        <svg class="gm-banner-watermark gm-spin-slow" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="60" cy="60" r="50"/>
+            <circle cx="60" cy="60" r="34" stroke-dasharray="4 4"/>
+            <circle cx="60" cy="14" r="4" fill="currentColor"/>
+            <circle cx="106" cy="60" r="4" fill="currentColor"/>
+            <circle cx="60" cy="106" r="4" fill="currentColor"/>
+            <circle cx="14" cy="60" r="4" fill="currentColor"/>
+            <path d="M60 18 L66 54 L102 60 L66 66 L60 102 L54 66 L18 60 L54 54 Z" fill="currentColor" fill-opacity="0.2"/>
+        </svg>
+
+        <div class="gm-banner-left">
+            <div class="gm-banner-emblem is-ochre">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+            </div>
+            <div>
+                <div class="gm-banner-title-row">
+                    <span class="gm-banner-num">07</span>
+                    <h1 class="gm-banner-title">羁绊星环 · 朋友与伴侣档案</h1>
+                    <span class="gm-micro-en">BONDS &amp; SOCIAL LINKS ARCHIVE</span>
+                </div>
+                <p class="gm-banner-desc">珍藏伴侣、挚友、家人与导师的喜好、纪念日、自定义照片与人情礼金账本，每一次用心互动都会点亮你的「魅力 CHA」成长。</p>
+                <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+                    <span class="fa-pill fa-pill-warning" id="banner-cha">当前魅力 CHA: {$profile.attr_cha}</span>
+                    <span class="fa-pill fa-pill-blue" id="banner-gold">可用金币: {$profile.gold}</span>
+                    <span class="fa-pill fa-pill-success" id="banner-logs">累计回忆: 0 条</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="gm-banner-right">
+            <div class="gm-cameo-tip" data-quotes='["好关系需要定期保温！超出联系周期的朋友会亮起「待升温」雷达，发条消息约顿饭吧。","每次记录与伴侣或朋友的互动，不仅提升专属羁绊等级，还会自动奖励角色「魅力 CHA」、经验与金币！","在互动记录里勾选「我送出」或「我收到」礼金金额，人情往来总账本就会自动为你统计清楚。"]'>
+                <img class="gm-cameo-img" src="/static/admin/img/commander-avatar.jpg" alt="Vera">
+                <div>
+                    <div class="gm-cameo-role">✦ 档案官 · 薇拉提示</div>
+                    <div class="gm-cameo-text">好关系需要定期保温！超出联系周期的朋友会亮起「待升温」雷达，发条消息约顿饭吧。</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 置顶专属伴侣展示位 -->
+    <section id="partner-stage-wrap"></section>
+
+    <!-- 顶部 4 项羁绊与人情礼金 KPI -->
+    <div class="fa-stat-grid">
+        <div class="fa-stat-card tone-amber" style="cursor:default;">
+            <div>
+                <div class="fa-stat-label">羁绊人物档案</div>
+                <div class="fa-stat-value" id="kpi-total" style="font-size:24px;">0 位</div>
+                <div class="fa-stat-sub" id="kpi-total-sub">加载中...</div>
+            </div>
+            <div class="fa-stat-icon ring-brass">
+                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+        </div>
+
+        <div class="fa-stat-card tone-red" style="cursor:default;">
+            <div>
+                <div class="fa-stat-label">升温与纪念日雷达</div>
+                <div class="fa-stat-value" id="kpi-alerts" style="font-size:24px;">0 项</div>
+                <div class="fa-stat-sub" id="kpi-alerts-sub">14 天内生日/纪念日与待升温提醒</div>
+            </div>
+            <div class="fa-stat-icon ring-ochre">
+                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+        </div>
+
+        <div class="fa-stat-card tone-blue" style="cursor:default;">
+            <div>
+                <div class="fa-stat-label">人情 / 礼金累计送出</div>
+                <div class="fa-stat-value" id="kpi-out" style="font-size:24px;">¥0</div>
+                <div class="fa-stat-sub" id="kpi-out-sub">0 笔送礼/随礼支出</div>
+            </div>
+            <div class="fa-stat-icon ring-navy">
+                <svg class="icon-svg" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+            </div>
+        </div>
+
+        <div class="fa-stat-card tone-green" style="cursor:default;">
+            <div>
+                <div class="fa-stat-label">人情 / 礼金累计收到</div>
+                <div class="fa-stat-value" id="kpi-in" style="font-size:24px;">¥0</div>
+                <div class="fa-stat-sub" id="kpi-in-sub">净往来 ¥0</div>
+            </div>
+            <div class="fa-stat-icon ring-umber">
+                <svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- 动态升温 / 生日纪念日雷达提醒条 -->
+    <div class="gm-radar-strip" id="radar-strip" style="display:none;"></div>
+
+    <!-- 主面板 -->
+    <div class="fa-panel">
+        <div class="fa-panel-heading">
+            <div class="gm-panel-head-row" style="margin-bottom:10px;">
+                <h2 class="fa-panel-title">关系圈层与人情总账</h2>
+                <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="fa-nav-tabs" id="circle-tabs"></div>
+        </div>
+
+        <div class="fa-panel-body">
+            <div class="fa-toolbar">
+                <div class="fa-toolbar-left">
+                    <button type="button" class="fa-btn fa-btn-dark" id="btn-refresh">刷新</button>
+                    <button type="button" class="fa-btn fa-btn-success" id="btn-add-bond">✦ 缔结新羁绊</button>
+                    <button type="button" class="fa-btn fa-btn-primary" id="btn-quick-interact">✦ 记一笔互动 / 礼金</button>
+                </div>
+                <div class="fa-toolbar-right">
+                    <div style="width:125px;" id="warmth-filter-wrap">
+                        <select class="fa-select" id="filter-warmth">
+                            <option value="all">全部热度</option>
+                            <option value="warm">炽热联系</option>
+                            <option value="steady">稳定状态</option>
+                            <option value="cooling">待升温提醒</option>
+                        </select>
+                    </div>
+                    <input type="text" class="fa-search-input" id="search-keyword" placeholder="搜索姓名 / 昵称 / 城市 / 喜好">
+                    <button type="button" class="fa-btn fa-btn-default" id="btn-search">搜索</button>
+                    <div style="display:inline-flex;gap:4px;">
+                        <button type="button" class="fa-btn fa-btn-dark fa-btn-xs" id="btn-view-cards">星卡墙</button>
+                        <button type="button" class="fa-btn fa-btn-default fa-btn-xs" id="btn-view-ledger">人情礼金账簿</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 视图1：羁绊星卡墙 -->
+            <div class="gm-bond-grid" id="bond-grid"></div>
+
+            <!-- 视图2：人情礼金往来总账簿 -->
+            <div id="bond-ledger-wrap" style="display:none;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;border-radius:5px;background:rgba(24,17,13,0.65);border:1px solid rgba(168,132,77,0.28);">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <div style="width:130px;">
+                            <select class="fa-select" id="ledger-dir">
+                                <option value="all">全部往来方向</option>
+                                <option value="out">仅看我送出</option>
+                                <option value="in">仅看我收到</option>
+                            </select>
+                        </div>
+                        <div style="width:180px;">
+                            <select class="fa-select" id="ledger-bond">
+                                <option value="0">全部羁绊人物</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="ledger-summary-bar" style="font-family:var(--gm-font-mono);font-size:12.5px;color:var(--gm-cream-hi);display:flex;gap:14px;flex-wrap:wrap;"></div>
+                </div>
+
+                <div class="fa-table-wrap">
+                    <table class="fa-table">
+                        <thead>
+                        <tr>
+                            <th>日期</th>
+                            <th class="text-left">往来对象</th>
+                            <th>圈层</th>
+                            <th class="text-left">事由与互动</th>
+                            <th>方向</th>
+                            <th>金额 (¥)</th>
+                            <th class="text-left">备注回忆</th>
+                            <th style="width:90px;">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody id="ledger-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 弹窗 1：新增 / 编辑羁绊人物档案（支持自定义照片/头像上传） -->
+<div class="fa-modal-backdrop" id="bond-modal">
+    <div class="fa-modal fa-modal-lg">
+        <div class="fa-modal-header">
+            <h3 class="fa-modal-title" id="bond-modal-title">缔结新羁绊档案</h3>
+            <button type="button" class="fa-modal-close" data-close-modal="bond-modal">&times;</button>
+        </div>
+        <form id="bond-form">
+            <input type="hidden" id="bf-id">
+            <input type="hidden" id="bf-avatar">
+            <div class="fa-modal-body" style="max-height:72vh;overflow-y:auto;">
+
+                <!-- 自定义头像拖拽/点击上传器 -->
+                <div class="gm-avatar-uploader" id="avatar-dropzone">
+                    <div class="gm-bond-avatar is-lg" id="bf-avatar-preview" style="width:72px;height:72px;font-size:26px;">✦</div>
+                    <div style="flex:1;min-width:180px;">
+                        <div style="font-family:var(--gm-font-serif);font-weight:700;color:var(--gm-cream-hi);font-size:14px;">自定义人物照片 / 头像</div>
+                        <div style="font-size:11.5px;color:var(--gm-muted);margin:3px 0 8px;">支持点击选择或直接拖拽 JPG / PNG / WebP / GIF 图片（≤ 3MB），未上传时自动显示复古黄铜首字徽章。</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <input type="file" id="bf-avatar-file" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;">
+                            <button type="button" class="fa-btn fa-btn-primary fa-btn-xs" id="btn-pick-avatar">上传照片 / 头像</button>
+                            <button type="button" class="fa-btn fa-btn-default fa-btn-xs" id="btn-clear-avatar">恢复默认徽章</button>
+                            <span id="bf-avatar-status" style="font-size:11.5px;color:var(--gm-brass-hi);"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-name">姓名 / 称呼 <span class="req">*</span></label>
+                        <input class="fa-input" id="bf-name" type="text" placeholder="如：林澈 / 妈妈 / 小星" required>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-nickname">专属昵称 / 备注名</label>
+                        <input class="fa-input" id="bf-nickname" type="text" placeholder="如：阿澈 / 宝贝 / 陈工">
+                    </div>
+                </div>
+
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-circle">关系圈层</label>
+                        <select class="fa-select" id="bf-circle">
+                            <option value="partner">挚爱伴侣 (PARTNER)</option>
+                            <option value="friend" selected>核心挚友 (CLOSE FRIEND)</option>
+                            <option value="family">家人亲友 (FAMILY)</option>
+                            <option value="mentor">导师贵人 (MENTOR)</option>
+                            <option value="peer">同好伙伴 (COMPANION)</option>
+                        </select>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-rel">细化关系标签</label>
+                        <input class="fa-input" id="bf-rel" type="text" placeholder="如：大学死党 / 灵魂伴侣 / 技术导师">
+                    </div>
+                </div>
+
+                <div style="margin-bottom:14px;padding:9px 12px;border-radius:5px;background:rgba(185,88,37,0.14);border:1px solid rgba(210,106,51,0.38);">
+                    <label class="gm-check-row">
+                        <input type="checkbox" id="bf-is-partner" value="1">
+                        <span>✦ 置顶为「专属伴侣展示卡」（在页面顶部显示在一起天数与纪念日倒计时，每账号保留 1 位）</span>
+                    </label>
+                </div>
+
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-birthday">对方生日（提前 14 天雷达提醒）</label>
+                        <input class="fa-input" id="bf-birthday" type="date">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-ann-date">重要纪念日（相恋 / 结婚 / 相识）</label>
+                        <input class="fa-input" id="bf-ann-date" type="date">
+                    </div>
+                </div>
+
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-ann-title">纪念日名称</label>
+                        <input class="fa-input" id="bf-ann-title" type="text" placeholder="如：相恋纪念日 / 结婚纪念日 / 相识纪念日">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-cycle">建议联系周期（天，0=不提醒）</label>
+                        <input class="fa-input" id="bf-cycle" type="number" min="0" max="365" value="14">
+                    </div>
+                </div>
+
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-last-contact">最近一次联系日期</label>
+                        <input class="fa-input" id="bf-last-contact" type="date">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-city">所在城市</label>
+                        <input class="fa-input" id="bf-city" type="text" placeholder="如：上海 / 深圳 / 同城">
+                    </div>
+                </div>
+
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-contact">常用联系方式</label>
+                        <input class="fa-input" id="bf-contact" type="text" placeholder="微信 / 手机号 / 邮箱">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-origin">相识契机 / 故事</label>
+                        <input class="fa-input" id="bf-origin" type="text" placeholder="我们是怎么认识的？">
+                    </div>
+                </div>
+
+                <div class="fa-form-group">
+                    <label class="fa-form-label" for="bf-likes">❤ 喜好偏好（爱吃的菜 / 饮品口味 / 兴趣爱好）</label>
+                    <textarea class="fa-textarea" id="bf-likes" rows="2" placeholder="记下 TA 的小偏爱，见面与送礼不再发愁..."></textarea>
+                </div>
+
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-dislikes">⚠ 忌口 / 过敏 / 雷区提醒</label>
+                        <input class="fa-input" id="bf-dislikes" type="text" placeholder="如：香菜 / 海鲜过敏 / 不吃辣">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="bf-gift-ideas">🎁 送礼心愿池 / 灵感清单</label>
+                        <input class="fa-input" id="bf-gift-ideas" type="text" placeholder="想到什么好礼物随时记在这里">
+                    </div>
+                </div>
+
+                <div class="fa-form-group" style="margin-bottom:0;">
+                    <label class="fa-form-label" for="bf-remark">其他档案备注</label>
+                    <input class="fa-input" id="bf-remark" type="text" placeholder="选填">
+                </div>
+            </div>
+            <div class="fa-modal-footer">
+                <button type="button" class="fa-btn fa-btn-default" data-close-modal="bond-modal">取消</button>
+                <button type="submit" class="fa-btn fa-btn-success">✦ 保存羁绊档案</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 弹窗 2：人物专属档案 + 互动时间轴 + 内置人情记账 -->
+<div class="fa-modal-backdrop" id="dossier-modal">
+    <div class="fa-modal fa-modal-lg" style="max-width:780px;">
+        <div class="fa-modal-header">
+            <h3 class="fa-modal-title" id="dm-title">羁绊人物档案</h3>
+            <button type="button" class="fa-modal-close" data-close-modal="dossier-modal">&times;</button>
+        </div>
+        <div class="fa-modal-body" style="max-height:76vh;overflow-y:auto;">
+            <!-- 顶部人物名片 -->
+            <div id="dm-header-card"></div>
+
+            <!-- 喜好 / 忌口 / 送礼池 / 相识故事 -->
+            <div class="gm-dossier-cards" id="dm-memory-cards"></div>
+
+            <!-- TA 的人情礼金往来统计条 -->
+            <div class="gm-bond-gift-bar" id="dm-gift-summary" style="margin-bottom:14px;padding:10px 14px;"></div>
+
+            <!-- 记录一次新互动 & 人情礼金 -->
+            <form id="dm-interact-form" style="padding:12px 14px;border-radius:6px;background:rgba(24,17,13,0.74);border:1px solid rgba(168,132,77,0.36);margin-bottom:16px;">
+                <input type="hidden" id="di-bond-id">
+                <input type="hidden" id="di-type" value="talk">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                    <strong style="font-family:var(--gm-font-serif);color:var(--gm-cream-hi);font-size:14px;">✦ 记录一次新互动 / 礼金往来</strong>
+                    <span id="di-reward-hint" style="font-family:var(--gm-font-mono);font-size:11.5px;color:var(--gm-brass-hi);"></span>
+                </div>
+
+                <div class="gm-interact-pills" id="di-type-pills"></div>
+
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="di-title">互动事件标题</label>
+                        <input class="fa-input" id="di-title" type="text" placeholder="留空自动生成，如：周末约火锅 / 生日送礼">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="di-date">发生日期</label>
+                        <input class="fa-input" id="di-date" type="date">
+                    </div>
+                </div>
+
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="di-gift-dir">人情 / 礼金往来（选填）</label>
+                        <select class="fa-select" id="di-gift-dir">
+                            <option value="none">无礼金/金额往来</option>
+                            <option value="out">我送出 (送礼 / 随礼 / 请客支出)</option>
+                            <option value="in">我收到 (收到礼物折算 / 红包 / 礼金)</option>
+                        </select>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="di-gift-amount">往来金额 (¥)</label>
+                        <input class="fa-input" id="di-gift-amount" type="number" step="0.01" min="0" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="fa-form-group" style="margin-bottom:10px;">
+                    <label class="fa-form-label" for="di-content">共同回忆与细节备忘</label>
+                    <textarea class="fa-textarea" id="di-content" rows="2" placeholder="记下今天聊了什么、去了哪里、或者下一次的约定..."></textarea>
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;">
+                    <button type="submit" class="fa-btn fa-btn-success">✦ 写入时光轴并领取魅力奖励</button>
+                </div>
+            </form>
+
+            <!-- 互动时间轴 -->
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong style="font-family:var(--gm-font-serif);color:var(--gm-cream-hi);font-size:14px;">✦ 共同回忆时间轴</strong>
+                <span id="dm-log-count" style="font-family:var(--gm-font-mono);font-size:11.5px;color:var(--gm-muted);"></span>
+            </div>
+            <div class="gm-timeline" id="dm-timeline"></div>
+        </div>
+        <div class="fa-modal-footer">
+            <button type="button" class="fa-btn fa-btn-primary" id="dm-btn-edit">编辑 TA 的档案</button>
+            <button type="button" class="fa-btn fa-btn-default" data-close-modal="dossier-modal">关闭</button>
+        </div>
+    </div>
+</div>
+
+<!-- 弹窗 3：快捷记录互动 / 礼金（可选择任意人物） -->
+<div class="fa-modal-backdrop" id="quick-interact-modal">
+    <div class="fa-modal">
+        <div class="fa-modal-header">
+            <h3 class="fa-modal-title">✦ 快捷记录互动 / 人情礼金</h3>
+            <button type="button" class="fa-modal-close" data-close-modal="quick-interact-modal">&times;</button>
+        </div>
+        <form id="qi-form">
+            <input type="hidden" id="qi-type" value="meal">
+            <div class="fa-modal-body">
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="qi-bond-id">选择对象 <span class="req">*</span></label>
+                        <select class="fa-select" id="qi-bond-id"></select>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="qi-date">互动日期</label>
+                        <input class="fa-input" id="qi-date" type="date">
+                    </div>
+                </div>
+
+                <label class="fa-form-label">互动类型</label>
+                <div class="gm-interact-pills" id="qi-type-pills"></div>
+                <div id="qi-reward-hint" style="font-family:var(--gm-font-mono);font-size:11.5px;color:var(--gm-brass-hi);margin:-4px 0 10px;"></div>
+
+                <div class="fa-form-group">
+                    <label class="fa-form-label" for="qi-title">事件标题</label>
+                    <input class="fa-input" id="qi-title" type="text" placeholder="留空自动生成，如：婚礼随礼 / 周末聚餐">
+                </div>
+
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="qi-gift-dir">人情礼金方向</label>
+                        <select class="fa-select" id="qi-gift-dir">
+                            <option value="none">无礼金往来</option>
+                            <option value="out">我送出 (支出)</option>
+                            <option value="in">我收到 (收入)</option>
+                        </select>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="qi-gift-amount">往来金额 (¥)</label>
+                        <input class="fa-input" id="qi-gift-amount" type="number" step="0.01" min="0" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="fa-form-group" style="margin-bottom:0;">
+                    <label class="fa-form-label" for="qi-content">回忆备注</label>
+                    <textarea class="fa-textarea" id="qi-content" rows="2" placeholder="记下这份值得珍藏的瞬间..."></textarea>
+                </div>
+            </div>
+            <div class="fa-modal-footer">
+                <button type="button" class="fa-btn fa-btn-default" data-close-modal="quick-interact-modal">取消</button>
+                <button type="submit" class="fa-btn fa-btn-success">✦ 确认记录</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/static/admin/js/admin-table.js"></script>
+<script src="/static/admin/js/game-fx.js?v=2"></script>
+<script src="/static/admin/js/hei-uikit.js?v=1"></script>
+<script src="/static/admin/js/life-bond.js?v=1"></script>
+</body>
+</html>

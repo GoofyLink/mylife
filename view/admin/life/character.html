@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>角色属性档案 - {$siteName}</title>
+    <link rel="stylesheet" href="/static/admin/css/admin.css?v=6">
+    <link rel="stylesheet" href="/static/admin/css/hei-uikit.css?v=1">
+</head>
+<body>
+<div class="fa-page">
+    <!-- 顶部角色全景档案（对标参考图 3 角色详情） -->
+    <section class="gm-profile-hero">
+        <span class="gm-corner gm-corner-tl"></span>
+        <span class="gm-corner gm-corner-tr"></span>
+        <span class="gm-corner gm-corner-bl"></span>
+        <span class="gm-corner gm-corner-br"></span>
+        <svg class="gm-banner-watermark gm-spin-slow" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="60" cy="60" r="52" stroke-dasharray="4 4"/>
+            <circle cx="60" cy="60" r="36"/>
+            <path d="M60 6 L66 54 L114 60 L66 66 L60 114 L54 66 L6 60 L54 54 Z" fill="currentColor" fill-opacity="0.22"/>
+        </svg>
+
+        <div class="gm-profile-main">
+            <div class="gm-profile-avatar-wrap">
+                <div class="gm-profile-orbit"></div>
+                <img class="gm-profile-avatar" src="/static/admin/img/commander-avatar.jpg" alt="Commander">
+            </div>
+            <div>
+                <div class="gm-micro-en">LIFE RPG CHARACTER ARCHIVE · 人生角色档案</div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;">
+                    <h1 class="gm-profile-name">{$currentAdmin.nickname|default=$currentAdmin.username}</h1>
+                    <span class="fa-pill fa-pill-danger" id="char-title">{$profile.title}</span>
+                    <button type="button" class="fa-btn fa-btn-default fa-btn-xs" id="btn-edit-motto">自定义称号</button>
+                </div>
+                <p id="char-motto" style="margin:6px 0 8px;color:var(--gm-cream-dim);font-size:12.5px;">{$profile.motto}</p>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <span style="font-family:var(--gm-font-mono);font-size:12px;color:var(--gm-brass-hi);" id="char-exp-text">{$profile.exp} / {$profile.next_exp} EXP</span>
+                    <div style="width:200px;height:6px;border-radius:3px;background:#1A120E;border:1px solid rgba(168,132,77,.42);overflow:hidden;">
+                        <div id="char-exp-bar" style="height:100%;width:{$profile.exp_pct}%;background:linear-gradient(90deg,#B95825,#E7D8B5);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="gm-wax-seal">
+            <div style="display:flex;gap:16px;text-align:center;">
+                <div>
+                    <div class="gm-micro-en">LEVEL</div>
+                    <div style="font-family:var(--gm-font-serif);font-size:28px;font-weight:700;color:var(--gm-cream-hi);" id="char-lv">{$profile.level}</div>
+                </div>
+                <div>
+                    <div class="gm-micro-en">POWER</div>
+                    <div style="font-family:var(--gm-font-serif);font-size:28px;font-weight:700;color:var(--gm-brass-hi);" id="char-power">{$profile.total_power}</div>
+                </div>
+                <div>
+                    <div class="gm-micro-en">GOLD / GEMS</div>
+                    <div style="font-family:var(--gm-font-serif);font-size:20px;font-weight:700;color:var(--gm-cream-hi);margin-top:6px;">
+                        <span id="char-gold">{$profile.gold}</span> / <span id="char-gems" style="color:#9CC0E7;">{$profile.gems}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 五维雷达 + 属性明细 -->
+    <div class="fa-grid-2" style="grid-template-columns:1fr 1.25fr;margin-bottom:18px;">
+        <div class="fa-panel">
+            <div class="fa-panel-heading" style="padding-bottom:14px;">
+                <div class="gm-panel-head-row">
+                    <div>
+                        <h2 class="fa-panel-title">五维人生星盘雷达</h2>
+                        <p class="fa-panel-desc" style="margin-bottom:0;">直观检视五大核心维度的成长均衡度</p>
+                    </div>
+                    <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+                </div>
+            </div>
+            <div class="fa-panel-body" style="display:flex;flex-direction:column;align-items:center;">
+                <div id="char-radar" style="margin:6px 0 14px;"></div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;text-align:center;">
+                    <div class="gm-attr-item" style="cursor:default;"><div class="gm-micro-en">QUESTS</div><strong id="sum-quests" style="font-size:15px;">0 次</strong></div>
+                    <div class="gm-attr-item" style="cursor:default;"><div class="gm-micro-en">FOCUS</div><strong id="sum-focus" style="font-size:15px;">0 分钟</strong></div>
+                    <div class="gm-attr-item" style="cursor:default;"><div class="gm-micro-en">CAMPAIGNS</div><strong id="sum-goals" style="font-size:15px;">0 项</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="fa-panel">
+            <div class="fa-panel-heading" style="padding-bottom:14px;">
+                <div class="gm-panel-head-row">
+                    <div>
+                        <h2 class="fa-panel-title">核心属性数值面板</h2>
+                        <p class="fa-panel-desc" style="margin-bottom:0;">每次完成委托、专注与战役都会沉淀为真实属性点</p>
+                    </div>
+                    <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+                </div>
+            </div>
+            <div class="fa-panel-body">
+                <div class="gm-attr-list" id="char-attr-bars"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成就徽章收藏墙 -->
+    <div class="fa-panel" style="margin-bottom:18px;">
+        <div class="fa-panel-heading" style="padding-bottom:14px;">
+            <div class="gm-panel-head-row">
+                <div>
+                    <h2 class="fa-panel-title">黄铜成就徽章墙</h2>
+                    <p class="fa-panel-desc" style="margin-bottom:0;">达成里程碑后自动点亮专属复古印记</p>
+                </div>
+                <span class="fa-pill fa-pill-warning" id="medal-count">0 / 8 已点亮</span>
+            </div>
+        </div>
+        <div class="fa-panel-body">
+            <div class="gm-medal-grid" id="medal-grid"></div>
+        </div>
+    </div>
+
+    <!-- 近期成长与资源流水 -->
+    <div class="fa-panel">
+        <div class="fa-panel-heading" style="padding-bottom:14px;">
+            <div class="gm-panel-head-row">
+                <div>
+                    <h2 class="fa-panel-title">成长与资源账簿</h2>
+                    <p class="fa-panel-desc" style="margin-bottom:0;">最近 20 条经验、金币与星钻变动记录</p>
+                </div>
+                <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+            </div>
+        </div>
+        <div class="fa-panel-body">
+            <div class="fa-table-wrap">
+                <table class="fa-table">
+                    <thead>
+                    <tr>
+                        <th style="width:90px;">类型</th>
+                        <th style="width:100px;">变动</th>
+                        <th style="width:130px;">来源</th>
+                        <th class="text-left">详情说明</th>
+                        <th style="width:170px;">时间</th>
+                    </tr>
+                    </thead>
+                    <tbody id="ledger-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 自定义称号与座右铭弹窗 -->
+<div class="fa-modal-backdrop" id="motto-modal">
+    <div class="fa-modal" style="max-width:460px;">
+        <div class="fa-modal-header">
+            <h3 class="fa-modal-title">自定义角色称号与座右铭</h3>
+            <button type="button" class="fa-modal-close" data-close-modal="motto-modal">&times;</button>
+        </div>
+        <form id="motto-form">
+            <div class="fa-modal-body">
+                <div class="fa-form-group">
+                    <label class="fa-form-label" for="m-title">指挥官称号 <span class="req">*</span></label>
+                    <input class="fa-input" id="m-title" type="text" required>
+                </div>
+                <div class="fa-form-group" style="margin-bottom:0;">
+                    <label class="fa-form-label" for="m-motto">人生座右铭</label>
+                    <textarea class="fa-textarea" id="m-motto" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="fa-modal-footer">
+                <button type="button" class="fa-btn fa-btn-default" data-close-modal="motto-modal">取消</button>
+                <button type="submit" class="fa-btn fa-btn-success">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/static/admin/js/admin-table.js"></script>
+<script src="/static/admin/js/game-fx.js?v=2"></script>
+<script src="/static/admin/js/hei-uikit.js?v=1"></script>
+<script src="/static/admin/js/life-character.js?v=1"></script>
+</body>
+</html>

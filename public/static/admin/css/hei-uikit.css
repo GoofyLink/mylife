@@ -1,0 +1,501 @@
+/* ==========================================================================
+   HeiUI Kit — Unified Retro-Futuristic Vintage Brass & Parchment UI Library
+   Auto-enhances: Date Picker, Time Picker, Custom Select, Number Stepper
+   ========================================================================== */
+:root {
+    color-scheme: dark;
+}
+
+/* Hide ugly native number spinners globally */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+
+/* ---- Field Wrappers (Date / Time / Select / Number) ---- */
+.hk-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.hk-field > input.fa-input {
+    padding-right: 36px;
+    cursor: pointer;
+    font-family: var(--gm-font-mono);
+    letter-spacing: 0.4px;
+}
+
+.hk-field-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--gm-brass-hi);
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease;
+}
+
+.hk-field:hover .hk-field-icon,
+.hk-field.is-open .hk-field-icon {
+    color: var(--gm-cream-hi);
+}
+
+.hk-field.is-open > input.fa-input,
+.hk-select-trigger.is-open {
+    border-color: var(--gm-brass-hi);
+    box-shadow: 0 0 0 2px rgba(185, 88, 37, 0.28);
+}
+
+/* ---- Number Stepper (- / +) ---- */
+.hk-number-wrap {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    border: 1px solid rgba(168, 132, 77, 0.42);
+    border-radius: 4px;
+    background: #1D1511;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hk-number-wrap:focus-within {
+    border-color: var(--gm-brass-hi);
+    box-shadow: 0 0 0 2px rgba(185, 88, 37, 0.25);
+}
+
+.hk-number-wrap input.fa-input {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    text-align: center;
+    font-family: var(--gm-font-mono);
+    font-weight: 600;
+    padding: 7px 6px;
+    min-width: 0;
+    flex: 1;
+}
+
+.hk-step-btn {
+    width: 32px;
+    border: none;
+    background: rgba(74, 64, 56, 0.42);
+    color: var(--gm-cream);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.14s ease, color 0.14s ease;
+    user-select: none;
+}
+
+.hk-step-btn:first-child { border-right: 1px solid rgba(168, 132, 77, 0.26); }
+.hk-step-btn:last-child { border-left: 1px solid rgba(168, 132, 77, 0.26); }
+
+.hk-step-btn:hover:not(:disabled) {
+    background: rgba(185, 88, 37, 0.72);
+    color: #FFF7E4;
+}
+
+.hk-step-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* ---- Custom Brass Select Trigger ---- */
+.hk-select-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.hk-native-select {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+}
+
+.hk-select-trigger {
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 32px 7px 11px;
+    border: 1px solid rgba(168, 132, 77, 0.42);
+    border-radius: 4px;
+    background: #1D1511;
+    color: var(--gm-cream-hi);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    font-size: 13.5px;
+    line-height: 1.35;
+}
+
+.hk-select-trigger:hover:not(:disabled) {
+    border-color: var(--gm-brass-hi);
+}
+
+.hk-select-trigger:disabled {
+    background: #251C17;
+    color: var(--gm-muted);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.hk-select-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hk-select-caret {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    color: var(--gm-brass-hi);
+    transition: transform 0.18s ease;
+    pointer-events: none;
+}
+
+.hk-select-trigger.is-open .hk-select-caret {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+/* ---- Floating Portal Popovers (Date, Time, Select) ---- */
+@keyframes hkPopIn {
+    from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.hk-popover {
+    position: fixed;
+    z-index: 9500;
+    background: linear-gradient(180deg, #2F231C 0%, #221914 100%);
+    border: 1px solid var(--gm-brass-hi);
+    border-radius: 6px;
+    box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 2px rgba(34, 24, 19, 0.85),
+        inset 0 0 0 3px rgba(168, 132, 77, 0.18);
+    color: var(--gm-cream);
+    animation: hkPopIn 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+    user-select: none;
+}
+
+/* Custom Select Dropdown Menu */
+.hk-select-menu {
+    max-height: 256px;
+    overflow-y: auto;
+    padding: 5px;
+}
+
+.hk-select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--gm-cream-dim);
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.hk-select-option:hover,
+.hk-select-option.is-focused {
+    background: rgba(168, 132, 77, 0.2);
+    color: var(--gm-cream-hi);
+}
+
+.hk-select-option.is-selected {
+    background: linear-gradient(90deg, rgba(185, 88, 37, 0.85), rgba(168, 132, 77, 0.35));
+    color: #FFF7E4;
+    font-weight: 600;
+}
+
+.hk-select-option.is-selected::after {
+    content: "✦";
+    font-size: 11px;
+    color: #FAF1D8;
+}
+
+/* ---- Vintage Brass Astrolabe Calendar Popover ---- */
+.hk-calendar {
+    width: 306px;
+    padding: 13px 14px 12px;
+}
+
+.hk-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(168, 132, 77, 0.32);
+}
+
+.hk-cal-nav {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    border: 1px solid rgba(168, 132, 77, 0.35);
+    background: rgba(24, 17, 13, 0.72);
+    color: var(--gm-cream);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: all 0.14s ease;
+}
+
+.hk-cal-nav:hover {
+    border-color: var(--gm-brass-hi);
+    background: rgba(168, 132, 77, 0.25);
+    color: var(--gm-cream-hi);
+}
+
+.hk-cal-title-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.hk-cal-title-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--gm-cream-hi);
+    font-family: var(--gm-font-serif);
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+}
+
+.hk-cal-title-btn:hover {
+    border-color: rgba(168, 132, 77, 0.45);
+    background: rgba(168, 132, 77, 0.18);
+    color: #FFF7E4;
+}
+
+.hk-cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 6px;
+    text-align: center;
+    font-family: var(--gm-font-serif);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gm-brass-hi);
+}
+
+.hk-cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+}
+
+.hk-cal-day {
+    height: 33px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--gm-cream);
+    font-family: var(--gm-font-mono);
+    font-size: 12.5px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.12s ease;
+}
+
+.hk-cal-day:hover {
+    background: rgba(168, 132, 77, 0.24);
+    border-color: rgba(216, 183, 124, 0.55);
+    color: #FFF7E4;
+}
+
+.hk-cal-day.is-other {
+    color: rgba(157, 141, 116, 0.42);
+}
+
+.hk-cal-day.is-today {
+    border-color: var(--gm-brass-hi);
+    color: var(--gm-cream-hi);
+    font-weight: 700;
+}
+
+.hk-cal-day.is-today::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--gm-ochre-hi);
+}
+
+.hk-cal-day.is-selected {
+    background: linear-gradient(180deg, #C96631 0%, #A4481B 100%) !important;
+    border-color: #FAF0D8 !important;
+    color: #FFF7E4 !important;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(185, 88, 37, 0.45);
+}
+
+.hk-cal-grid-ym {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 4px 0;
+}
+
+.hk-cal-ym-btn {
+    height: 36px;
+    border-radius: 4px;
+    border: 1px solid rgba(168, 132, 77, 0.25);
+    background: rgba(24, 17, 13, 0.65);
+    color: var(--gm-cream);
+    font-family: var(--gm-font-serif);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+}
+
+.hk-cal-ym-btn:hover {
+    border-color: var(--gm-brass-hi);
+    background: rgba(168, 132, 77, 0.26);
+    color: #FFF7E4;
+}
+
+.hk-cal-ym-btn.is-active {
+    background: linear-gradient(180deg, #EFE3C4 0%, #DBC69B 100%);
+    color: var(--gm-brown);
+    border-color: #FAF0D8;
+    font-weight: 700;
+}
+
+.hk-cal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid rgba(168, 132, 77, 0.26);
+}
+
+.hk-cal-foot-btn {
+    padding: 4px 11px;
+    border-radius: 14px;
+    border: 1px solid rgba(168, 132, 77, 0.45);
+    background: rgba(74, 64, 56, 0.45);
+    color: var(--gm-cream);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+}
+
+.hk-cal-foot-btn:hover {
+    border-color: var(--gm-brass-hi);
+    background: rgba(168, 132, 77, 0.28);
+}
+
+.hk-cal-foot-btn.is-primary {
+    background: linear-gradient(180deg, #EFE3C4 0%, #DBC69B 100%);
+    color: var(--gm-brown);
+    border-color: #FAF0D8;
+    font-weight: 700;
+}
+
+/* ---- Vintage Brass Dual-Column Time Picker ---- */
+.hk-timepicker {
+    width: 248px;
+    padding: 12px 13px;
+}
+
+.hk-time-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(168, 132, 77, 0.28);
+    font-family: var(--gm-font-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--gm-brass-hi);
+}
+
+.hk-time-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.hk-time-col {
+    height: 176px;
+    overflow-y: auto;
+    border: 1px solid rgba(168, 132, 77, 0.26);
+    border-radius: 4px;
+    background: #1B130F;
+    padding: 4px;
+}
+
+.hk-time-item {
+    width: 100%;
+    height: 28px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--gm-cream-dim);
+    font-family: var(--gm-font-mono);
+    font-size: 12.5px;
+    cursor: pointer;
+    display: block;
+    text-align: center;
+}
+
+.hk-time-item:hover {
+    background: rgba(168, 132, 77, 0.22);
+    color: var(--gm-cream-hi);
+}
+
+.hk-time-item.is-selected {
+    background: linear-gradient(90deg, #C96631, #A84A1C);
+    color: #FFF7E4;
+    font-weight: 700;
+}
+
+.hk-time-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 9px;
+}

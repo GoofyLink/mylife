@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>专注怀表与时光手账 - {$siteName}</title>
+    <link rel="stylesheet" href="/static/admin/css/admin.css?v=6">
+    <link rel="stylesheet" href="/static/admin/css/hei-uikit.css?v=1">
+</head>
+<body>
+<div class="fa-page">
+    <section class="gm-module-banner tone-ochre">
+        <span class="gm-corner gm-corner-tl"></span>
+        <span class="gm-corner gm-corner-tr"></span>
+        <span class="gm-corner gm-corner-bl"></span>
+        <span class="gm-corner gm-corner-br"></span>
+        <svg class="gm-banner-watermark" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.3">
+            <circle cx="60" cy="64" r="44"/>
+            <circle cx="60" cy="64" r="35" stroke-dasharray="3 4"/>
+            <line x1="60" y1="64" x2="60" y2="38" stroke-width="2.2"/>
+            <line x1="60" y1="64" x2="82" y2="74" stroke-width="1.8"/>
+        </svg>
+
+        <div class="gm-banner-left">
+            <div class="gm-banner-emblem is-ochre">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="13" r="8"/>
+                    <polyline points="12 9 12 13 15 15"/>
+                    <path d="M9 2h6"/>
+                </svg>
+            </div>
+            <div>
+                <div class="gm-banner-title-row">
+                    <span class="gm-banner-num">05</span>
+                    <h1 class="gm-banner-title">复古怀表专注与时光手账</h1>
+                    <span class="gm-micro-en">POMODORO CHRONOMETER &amp; DIARY</span>
+                </div>
+                <p class="gm-banner-desc">
+                    <span class="fa-pill fa-pill-warning" style="margin-right:6px;">今日专注：<strong id="focus-today-min">0 分钟</strong></span>
+                    <span class="fa-pill fa-pill-slate">累计专注：<strong id="focus-total-min">0 分钟</strong></span>
+                </p>
+            </div>
+        </div>
+
+        <div class="gm-banner-right">
+            <div class="gm-cameo-tip" data-quotes='["开启复古怀表进入心流状态，计时结束会自动为您结算经验、金币与属性成长！","每天睡前花 2 分钟写下三件小成就，首次归档今日手账还会奖励 +25 EXP！","下方的 84 天星尘热力图会忠实记录您的每一次努力与闪光时刻。"]'>
+                <img class="gm-cameo-img" src="/static/admin/img/commander-avatar.jpg" alt="Vera">
+                <div>
+                    <div class="gm-cameo-role">✦ 档案官 · 薇拉提示</div>
+                    <div class="gm-cameo-text">开启复古怀表进入心流状态，计时结束会自动为您结算经验、金币与属性成长！</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="fa-grid-2" style="grid-template-columns:1fr 1.15fr;margin-bottom:18px;">
+        <!-- 左栏：复古怀表番茄专注钟 -->
+        <div class="fa-panel">
+            <div class="fa-panel-heading" style="padding-bottom:14px;">
+                <div class="gm-panel-head-row">
+                    <div>
+                        <h2 class="fa-panel-title">复古黄铜专注怀表</h2>
+                        <p class="fa-panel-desc" style="margin-bottom:0;">每专注 1 分钟 ≈ +1.2 EXP 与 +0.8 金币，并提升所选属性</p>
+                    </div>
+                    <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+                </div>
+            </div>
+            <div class="fa-panel-body">
+                <div class="gm-chrono-box">
+                    <div class="gm-chrono-dial">
+                        <svg width="230" height="230" viewBox="0 0 230 230">
+                            <circle cx="115" cy="115" r="106" fill="rgba(24,17,13,0.8)" stroke="rgba(168,132,77,0.45)" stroke-width="2"/>
+                            <circle cx="115" cy="115" r="96" fill="none" stroke="rgba(168,132,77,0.2)" stroke-width="8"/>
+                            <circle id="chrono-progress" cx="115" cy="115" r="96" fill="none" stroke="url(#brassGrad)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 115 115)"/>
+                            <defs>
+                                <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#B95825"/>
+                                    <stop offset="50%" stop-color="#D8B77C"/>
+                                    <stop offset="100%" stop-color="#FAF1D8"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="gm-chrono-time">
+                            <div class="gm-chrono-digits" id="chrono-digits">25:00</div>
+                            <div class="gm-chrono-status" id="chrono-status">READY · 25 MIN</div>
+                        </div>
+                    </div>
+
+                    <div class="gm-preset-row">
+                        <button type="button" class="gm-rating-btn" data-preset="1">1 分钟体验</button>
+                        <button type="button" class="gm-rating-btn" data-preset="15">15 分钟</button>
+                        <button type="button" class="gm-rating-btn is-active" data-preset="25">25 分钟标准</button>
+                        <button type="button" class="gm-rating-btn" data-preset="45">45 分钟深度</button>
+                        <button type="button" class="gm-rating-btn" data-preset="60">60 分钟长焦</button>
+                    </div>
+
+                    <div style="width:100%;max-width:400px;">
+                        <div class="fa-form-row">
+                            <div class="fa-form-group">
+                                <label class="fa-form-label" for="focus-attr">修炼属性</label>
+                                <select class="fa-select" id="focus-attr">
+                                    {volist name="attrMeta" id="m"}
+                                    <option value="{$m.key}" {if $m.key == 'will'}selected{/if}>{$m.name} ({$m.en})</option>
+                                    {/volist}
+                                </select>
+                            </div>
+                            <div class="fa-form-group">
+                                <label class="fa-form-label" for="focus-quest">关联委托（选填）</label>
+                                <select class="fa-select" id="focus-quest">
+                                    <option value="0">自由深度专注</option>
+                                    {volist name="quests" id="q"}
+                                    <option value="{$q.id}">{$q.title}</option>
+                                    {/volist}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="fa-form-group">
+                            <input class="fa-input" id="focus-title" type="text" placeholder="本次专注主题（留空则使用所选委托名）">
+                        </div>
+                        <div style="display:flex;gap:10px;justify-content:center;">
+                            <button type="button" class="fa-btn fa-btn-success" id="btn-chrono-start" style="min-width:110px;">开始计时</button>
+                            <button type="button" class="fa-btn fa-btn-dark" id="btn-chrono-finish">立即结算</button>
+                            <button type="button" class="fa-btn fa-btn-default" id="btn-chrono-reset">重置</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右栏：每日时光手账 -->
+        <div class="fa-panel">
+            <div class="fa-panel-heading" style="padding-bottom:14px;">
+                <div class="gm-panel-head-row">
+                    <div>
+                        <h2 class="fa-panel-title">今日时光手账归档</h2>
+                        <p class="fa-panel-desc" style="margin-bottom:0;">记录心情、精力与今日成就，首次归档赠送 +25 EXP 与 +15 金币</p>
+                    </div>
+                    <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+                </div>
+            </div>
+            <div class="fa-panel-body">
+                <form id="diary-form">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="diary-date">手账日期</label>
+                        <input class="fa-input" id="diary-date" type="date" value="{$today}">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label">今日心情状态</label>
+                        <div class="gm-rating-row">
+                            <button type="button" class="gm-rating-btn" data-rate-group="mood" data-val="1">🌧 低落</button>
+                            <button type="button" class="gm-rating-btn" data-rate-group="mood" data-val="2">🌥 平淡</button>
+                            <button type="button" class="gm-rating-btn" data-rate-group="mood" data-val="3">⛅ 平稳</button>
+                            <button type="button" class="gm-rating-btn is-active" data-rate-group="mood" data-val="4">☀ 愉悦</button>
+                            <button type="button" class="gm-rating-btn" data-rate-group="mood" data-val="5">✦ 绝佳</button>
+                        </div>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label">今日精力刻度</label>
+                        <div class="gm-rating-row">
+                            <button type="button" class="gm-rating-btn" data-rate-group="energy" data-val="1">1 疲惫</button>
+                            <button type="button" class="gm-rating-btn" data-rate-group="energy" data-val="2">2 偏低</button>
+                            <button type="button" class="gm-rating-btn" data-rate-group="energy" data-val="3">3 正常</button>
+                            <button type="button" class="gm-rating-btn is-active" data-rate-group="energy" data-val="4">4 充沛</button>
+                            <button type="button" class="gm-rating-btn" data-rate-group="energy" data-val="5">5 满格</button>
+                        </div>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="diary-wins">✦ 今日值得骄傲的小成就</label>
+                        <input class="fa-input" id="diary-wins" type="text" placeholder="记录今天做成的 1~3 件小事">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="diary-reflection">✦ 复盘感悟 / 给明天的一句话</label>
+                        <textarea class="fa-textarea" id="diary-reflection" rows="3" placeholder="记录今日收获、灵感或明日改进点..."></textarea>
+                    </div>
+                    <button type="submit" class="fa-btn fa-btn-success" style="height:36px;padding:0 22px;">✦ 盖章归档手账</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 84天活跃热力图 + 最近专注 & 历史手账 -->
+    <div class="fa-panel" style="margin-bottom:18px;">
+        <div class="fa-panel-heading" style="padding-bottom:12px;">
+            <div class="gm-panel-head-row">
+                <div>
+                    <h2 class="fa-panel-title">84 天星尘活跃热力图</h2>
+                    <p class="fa-panel-desc" style="margin-bottom:0;">综合统计每日委托打卡、番茄专注与时光手账归档频次</p>
+                </div>
+                <span class="gm-micro-en">12-WEEK CHRONICLE HEATMAP</span>
+            </div>
+        </div>
+        <div class="fa-panel-body">
+            <div class="gm-heatmap-grid" id="heatmap-grid"></div>
+        </div>
+    </div>
+
+    <div class="fa-grid-2" style="grid-template-columns:1fr 1fr;">
+        <div class="fa-panel">
+            <div class="fa-panel-heading" style="padding-bottom:12px;"><h2 class="fa-panel-title">近期专注记录</h2></div>
+            <div class="fa-panel-body"><div class="gm-strip-list" id="focus-log-list"></div></div>
+        </div>
+        <div class="fa-panel">
+            <div class="fa-panel-heading" style="padding-bottom:12px;"><h2 class="fa-panel-title">历史时光手账</h2></div>
+            <div class="fa-panel-body"><div class="gm-attr-list" id="diary-history"></div></div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/admin/js/admin-table.js"></script>
+<script src="/static/admin/js/game-fx.js?v=2"></script>
+<script src="/static/admin/js/hei-uikit.js?v=1"></script>
+<script src="/static/admin/js/life-focus.js?v=1"></script>
+</body>
+</html>

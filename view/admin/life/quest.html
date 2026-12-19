@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>委托大厅 - {$siteName}</title>
+    <link rel="stylesheet" href="/static/admin/css/admin.css?v=6">
+    <link rel="stylesheet" href="/static/admin/css/hei-uikit.css?v=1">
+</head>
+<body>
+<div class="fa-page">
+    <!-- 顶部主题横幅 -->
+    <section class="gm-module-banner tone-ochre">
+        <span class="gm-corner gm-corner-tl"></span>
+        <span class="gm-corner gm-corner-tr"></span>
+        <span class="gm-corner gm-corner-bl"></span>
+        <span class="gm-corner gm-corner-br"></span>
+        <svg class="gm-banner-watermark gm-spin-slow" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="60" cy="60" r="50" stroke-dasharray="4 4"/>
+            <path d="M60 8 L66 54 L112 60 L66 66 L60 112 L54 66 L8 60 L54 54 Z" fill="currentColor" fill-opacity="0.22"/>
+        </svg>
+
+        <div class="gm-banner-left">
+            <div class="gm-banner-emblem is-ochre">
+                <img src="/static/admin/img/commander-avatar.jpg" alt="Quest Hall">
+            </div>
+            <div>
+                <div class="gm-banner-title-row">
+                    <span class="gm-banner-num">01</span>
+                    <h1 class="gm-banner-title">人生委托大厅</h1>
+                    <span class="gm-micro-en">DAILY HABITS &amp; QUEST BOARD</span>
+                </div>
+                <p class="gm-banner-desc">
+                    <span id="bar-lv" class="fa-pill fa-pill-danger" style="font-size:11px;margin-right:6px;">Lv.{$profile.level} {$profile.title}</span>
+                    <span id="bar-gold" class="fa-pill fa-pill-warning" style="font-size:11px;margin-right:6px;">{$profile.gold} 金币</span>
+                    <span id="bar-gems" class="fa-pill fa-pill-blue" style="font-size:11px;">{$profile.gems} 星钻</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="gm-banner-right">
+            <div class="gm-cameo-tip" data-quotes='["完成每日习惯可累积连签火焰，活跃度达 30/60/100 可开启三档秘藏匣！","遇到难以坚持的大任务，不妨把它拆成 2~3 星的小委托逐步攻克。","坏习惯警示可以帮您及时刹车，扣掉的金币很快就能靠自律赚回来。"]'>
+                <img class="gm-cameo-img" src="/static/admin/img/commander-avatar.jpg" alt="Vera">
+                <div>
+                    <div class="gm-cameo-role">✦ 档案官 · 薇拉提示</div>
+                    <div class="gm-cameo-text">完成每日习惯可累积连签火焰，活跃度达 30/60/100 可开启三档秘藏匣！</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 每日活跃度进度与三档复古宝箱（对标参考图 4 每日活跃） -->
+    <section class="gm-chest-panel">
+        <div class="gm-ap-summary">
+            <div class="gm-micro-en">DAILY ACTIVITY</div>
+            <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px;">
+                <span class="gm-ap-num" id="ap-num">{$profile.daily_ap}</span>
+                <span style="color:var(--gm-muted);font-family:var(--gm-font-mono);">/ 100 AP</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--gm-muted);margin-top:3px;">今日活跃度宝箱</div>
+        </div>
+        <div class="gm-ap-track-wrap">
+            <div class="gm-ap-track"><div class="gm-ap-fill" id="ap-fill" style="width:{$profile.daily_ap}%;"></div></div>
+            <div class="gm-chest-row" id="chest-row"></div>
+        </div>
+    </section>
+
+    <!-- 委托列表面板 -->
+    <div class="fa-panel">
+        <div class="fa-panel-heading">
+            <div class="gm-panel-head-row" style="margin-bottom:10px;">
+                <h2 class="fa-panel-title">委托清单</h2>
+                <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="fa-nav-tabs">
+                <button type="button" class="fa-nav-tab is-active" data-type="daily">
+                    <span>每日日常</span><span class="fa-tab-count" id="cnt-daily">0</span>
+                </button>
+                <button type="button" class="fa-nav-tab" data-type="main">
+                    <span>主线战役</span><span class="fa-tab-count" id="cnt-main">0</span>
+                </button>
+                <button type="button" class="fa-nav-tab" data-type="side">
+                    <span>支线待办</span><span class="fa-tab-count" id="cnt-side">0</span>
+                </button>
+                <button type="button" class="fa-nav-tab" data-type="debuff">
+                    <span style="color:#B95825;">●</span><span>坏习惯警示</span><span class="fa-tab-count" id="cnt-debuff">0</span>
+                </button>
+                <button type="button" class="fa-nav-tab" data-type="all">
+                    <span>全部</span><span class="fa-tab-count" id="cnt-all">0</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="fa-panel-body">
+            <div class="fa-toolbar">
+                <div class="fa-toolbar-left">
+                    <button type="button" class="fa-btn fa-btn-dark" id="btn-refresh">刷新</button>
+                    <button type="button" class="fa-btn fa-btn-success" id="btn-add">✦ 发布新委托</button>
+                </div>
+                <div class="fa-toolbar-right">
+                    <input type="text" class="fa-search-input" id="search-keyword" placeholder="搜索委托标题或备注">
+                    <button type="button" class="fa-btn fa-btn-default" id="btn-search">搜索</button>
+                </div>
+            </div>
+
+            <div class="gm-strip-list" id="quest-list"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 发布/编辑委托弹窗 -->
+<div class="fa-modal-backdrop" id="quest-modal">
+    <div class="fa-modal">
+        <div class="fa-modal-header">
+            <h3 class="fa-modal-title" id="modal-title">发布新委托</h3>
+            <button type="button" class="fa-modal-close" data-close-modal="quest-modal">&times;</button>
+        </div>
+        <form id="quest-form">
+            <input type="hidden" id="f-id">
+            <div class="fa-modal-body">
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-type">委托类型</label>
+                        <select class="fa-select" id="f-type">
+                            <option value="daily">每日日常（每天自动重置）</option>
+                            <option value="main">主线任务（可关联大目标）</option>
+                            <option value="side">支线待办（单次任务）</option>
+                            <option value="debuff">坏习惯警示（扣金币与属性）</option>
+                        </select>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-attr">归属人生属性</label>
+                        <select class="fa-select" id="f-attr">
+                            {volist name="attrMeta" id="m"}
+                            <option value="{$m.key}">{$m.name} ({$m.en}) — {$m.desc}</option>
+                            {/volist}
+                        </select>
+                    </div>
+                </div>
+                <div class="fa-form-group">
+                    <label class="fa-form-label" for="f-title">委托标题 <span class="req">*</span></label>
+                    <input class="fa-input" id="f-title" type="text" placeholder="如：阅读专业书籍 30 分钟" required>
+                </div>
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-goal">关联主线战役（选填）</label>
+                        <select class="fa-select" id="f-goal">
+                            <option value="0">不关联主线</option>
+                            {volist name="goals" id="g"}
+                            <option value="{$g.id}">{$g.title}</option>
+                            {/volist}
+                        </select>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-difficulty">难度星级</label>
+                        <select class="fa-select" id="f-difficulty">
+                            <option value="1">★ 轻松 (1星)</option>
+                            <option value="2">★★ 常规 (2星)</option>
+                            <option value="3" selected>★★★ 进阶 (3星)</option>
+                            <option value="4">★★★★ 挑战 (4星)</option>
+                            <option value="5">★★★★★ 史诗 (5星)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-exp">奖励经验 (EXP)</label>
+                        <input class="fa-input" id="f-exp" type="number" value="40">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-gold">奖励金币（警示填正负均可）</label>
+                        <input class="fa-input" id="f-gold" type="number" value="25">
+                    </div>
+                </div>
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-ap">活跃度加成 (AP)</label>
+                        <input class="fa-input" id="f-ap" type="number" value="20">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-attr-delta">属性成长值</label>
+                        <input class="fa-input" id="f-attr-delta" type="number" value="2">
+                    </div>
+                </div>
+                <div class="fa-form-row" style="margin-bottom:0;">
+                    <div class="fa-form-group" style="margin-bottom:0;">
+                        <label class="fa-form-label" for="f-remark">备注说明</label>
+                        <input class="fa-input" id="f-remark" type="text" placeholder="选填行动细节">
+                    </div>
+                    <div class="fa-form-group" style="margin-bottom:0;">
+                        <label class="fa-form-label" for="f-weigh">排序权重</label>
+                        <input class="fa-input" id="f-weigh" type="number" value="50">
+                    </div>
+                </div>
+            </div>
+            <div class="fa-modal-footer">
+                <button type="button" class="fa-btn fa-btn-default" data-close-modal="quest-modal">取消</button>
+                <button type="submit" class="fa-btn fa-btn-success">保存发布</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/static/admin/js/admin-table.js"></script>
+<script src="/static/admin/js/game-fx.js?v=2"></script>
+<script src="/static/admin/js/hei-uikit.js?v=1"></script>
+<script src="/static/admin/js/life-quest.js?v=1"></script>
+</body>
+</html>

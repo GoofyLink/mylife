@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的资产 - {$siteName}</title>
+    <link rel="stylesheet" href="/static/admin/css/admin.css?v=8">
+    <link rel="stylesheet" href="/static/admin/css/hei-uikit.css?v=1">
+</head>
+<body>
+<div class="fa-page">
+
+    <!-- 顶部资产仓库主题横幅 -->
+    <section class="gm-module-banner tone-brass">
+        <span class="gm-corner gm-corner-tl"></span>
+        <span class="gm-corner gm-corner-tr"></span>
+        <span class="gm-corner gm-corner-bl"></span>
+        <span class="gm-corner gm-corner-br"></span>
+        <svg class="gm-banner-watermark gm-spin-slow" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="60" cy="60" r="50"/>
+            <circle cx="60" cy="60" r="34" stroke-dasharray="4 4"/>
+            <path d="M60 10 L68 52 L110 60 L68 68 L60 110 L52 68 L10 60 L52 52 Z" fill="currentColor" fill-opacity="0.22"/>
+        </svg>
+
+        <div class="gm-banner-left">
+            <div class="gm-banner-emblem is-brass">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+            </div>
+            <div>
+                <div class="gm-banner-title-row">
+                    <span class="gm-banner-num">06</span>
+                    <h1 class="gm-banner-title">个人资产与装备库</h1>
+                    <span class="gm-micro-en">PERSONAL ASSETS &amp; EQUIPMENT VAULT</span>
+                </div>
+                <p class="gm-banner-desc">独立于虚拟奖励商城，分类管理你现实拥有的房产、数码、生活装备与藏品，自动计算陪伴天数与日均成本。</p>
+            </div>
+        </div>
+
+        <div class="gm-banner-right">
+            <div class="gm-cameo-tip" data-quotes='["点击「管理分类」可以随时新增自己的分类，比如乐器、宠物、户外、收藏品等等！","填写购入日期后，系统会自动算出每件装备的「日均使用成本」，越常使用越划算。","可以把长期陪伴您的重要物品标记为「史诗」或「传说」品级，卡片会点亮专属边框！"]'>
+                <img class="gm-cameo-img" src="/static/admin/img/commander-avatar.jpg" alt="Vera">
+                <div>
+                    <div class="gm-cameo-role">✦ 档案官 · 薇拉提示</div>
+                    <div class="gm-cameo-text">点击「管理分类」可以随时新增自己的分类，比如乐器、宠物、户外、收藏品等等！</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 顶部 4 项个人资产估值 KPI -->
+    <div class="fa-stat-grid">
+        <div class="fa-stat-card tone-amber" style="cursor:default;">
+            <div>
+                <div class="fa-stat-label">持有总估值 (在役+闲置)</div>
+                <div class="fa-stat-value" id="sum-val" style="font-size:24px;">¥0</div>
+                <div class="fa-stat-sub">按当前估值 × 数量实时汇总</div>
+            </div>
+            <div class="fa-stat-icon ring-ochre">
+                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+        </div>
+
+        <div class="fa-stat-card tone-blue" style="cursor:default;">
+            <div>
+                <div class="fa-stat-label">累计购入投入</div>
+                <div class="fa-stat-value" id="sum-buy" style="font-size:24px;">¥0</div>
+                <div class="fa-stat-sub">持有中物品的历史购入总价</div>
+            </div>
+            <div class="fa-stat-icon ring-navy">
+                <svg class="icon-svg" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+        </div>
+
+        <div class="fa-stat-card tone-green" style="cursor:default;">
+            <div>
+                <div class="fa-stat-label">持有装备总数</div>
+                <div class="fa-stat-value" id="sum-units" style="font-size:24px;">0 件</div>
+                <div class="fa-stat-sub" id="sum-units-sub">--</div>
+            </div>
+            <div class="fa-stat-icon ring-brass">
+                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </div>
+        </div>
+
+        <div class="fa-stat-card tone-red" style="cursor:default;">
+            <div>
+                <div class="fa-stat-label">在役日均总成本</div>
+                <div class="fa-stat-value" id="sum-daily" style="font-size:22px;">¥0/天</div>
+                <div class="fa-stat-sub">购入价 ÷ 已陪伴天数（越用越值）</div>
+            </div>
+            <div class="fa-stat-icon ring-umber">
+                <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- 各分类估值占比快览 -->
+    <div class="gm-cat-breakdown" id="cat-breakdown"></div>
+
+    <!-- 主资产面板 -->
+    <div class="fa-panel">
+        <div class="fa-panel-heading">
+            <div class="gm-panel-head-row" style="margin-bottom:10px;">
+                <h2 class="fa-panel-title">已有物品分类档案</h2>
+                <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="fa-nav-tabs" id="cat-tabs"></div>
+        </div>
+
+        <div class="fa-panel-body">
+            <div class="fa-toolbar">
+                <div class="fa-toolbar-left">
+                    <button type="button" class="fa-btn fa-btn-dark" id="btn-refresh">刷新</button>
+                    <button type="button" class="fa-btn fa-btn-success" id="btn-add">✦ 登记新资产</button>
+                    <button type="button" class="fa-btn fa-btn-primary" id="btn-manage-cats">⚙ 管理自定义分类</button>
+                </div>
+                <div class="fa-toolbar-right">
+                    <div style="width:130px;">
+                        <select class="fa-select" id="filter-status">
+                            <option value="all">全部状态</option>
+                            <option value="using">服役中</option>
+                            <option value="idle">闲置封存</option>
+                            <option value="sold">已转手</option>
+                            <option value="retired">已退役</option>
+                        </select>
+                    </div>
+                    <input type="text" class="fa-search-input" id="search-keyword" placeholder="搜索物品 / 位置 / 备注">
+                    <button type="button" class="fa-btn fa-btn-default" id="btn-search">搜索</button>
+                    <div style="display:inline-flex;gap:4px;">
+                        <button type="button" class="fa-btn fa-btn-dark fa-btn-xs" id="btn-view-grid">装备墙</button>
+                        <button type="button" class="fa-btn fa-btn-default fa-btn-xs" id="btn-view-table">明细表</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 卡片装备墙视图 -->
+            <div class="gm-shop-grid" id="asset-grid"></div>
+
+            <!-- 表格账簿视图 -->
+            <div class="fa-table-wrap" id="asset-table-wrap" style="display:none;">
+                <table class="fa-table">
+                    <thead>
+                    <tr>
+                        <th class="text-left">物品名称</th>
+                        <th>分类</th>
+                        <th>品级</th>
+                        <th>购入投入</th>
+                        <th>当前估值</th>
+                        <th>陪伴天数 / 日均</th>
+                        <th>存放位置</th>
+                        <th>状态</th>
+                        <th style="width:130px;">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody id="asset-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 登记/编辑资产弹窗 -->
+<div class="fa-modal-backdrop" id="asset-modal">
+    <div class="fa-modal fa-modal-lg">
+        <div class="fa-modal-header">
+            <h3 class="fa-modal-title" id="asset-modal-title">登记新个人资产</h3>
+            <button type="button" class="fa-modal-close" data-close-modal="asset-modal">&times;</button>
+        </div>
+        <form id="asset-form">
+            <input type="hidden" id="f-id">
+            <div class="fa-modal-body">
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-name">物品名称 <span class="req">*</span></label>
+                        <input class="fa-input" id="f-name" type="text" placeholder="如：MacBook Pro / 自住房产 / 咖啡机" required>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-cat">所属分类</label>
+                        <select class="fa-select" id="f-cat"></select>
+                    </div>
+                </div>
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-rarity">装备品级</label>
+                        <select class="fa-select" id="f-rarity">
+                            <option value="common">普通 ★★ (日常耗材/小物)</option>
+                            <option value="rare" selected>精良 ★★★ (常用好物)</option>
+                            <option value="epic">史诗 ★★★★ (主力核心装备)</option>
+                            <option value="legendary">传说 ★★★★★ (房产/汽车/珍藏)</option>
+                        </select>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-status">当前状态</label>
+                        <select class="fa-select" id="f-status">
+                            <option value="using">服役中</option>
+                            <option value="idle">闲置封存</option>
+                            <option value="sold">已转手</option>
+                            <option value="retired">已退役</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-buy">购入单价 (¥)</label>
+                        <input class="fa-input" id="f-buy" type="number" step="0.01" min="0" placeholder="0.00">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-val">当前估值 (¥，留空默认同购入价)</label>
+                        <input class="fa-input" id="f-val" type="number" step="0.01" min="0" placeholder="留空自动填入购入价">
+                    </div>
+                </div>
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-date">购入日期（用于计算日均成本）</label>
+                        <input class="fa-input" id="f-date" type="date">
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="f-qty">数量</label>
+                        <input class="fa-input" id="f-qty" type="number" min="1" value="1">
+                    </div>
+                </div>
+                <div class="fa-form-row" style="margin-bottom:0;">
+                    <div class="fa-form-group" style="margin-bottom:0;">
+                        <label class="fa-form-label" for="f-loc">存放位置 / 归属地</label>
+                        <input class="fa-input" id="f-loc" type="text" placeholder="如：书房 / 客厅 / 所在城市">
+                    </div>
+                    <div class="fa-form-group" style="margin-bottom:0;">
+                        <label class="fa-form-label" for="f-remark">备注 / 型号 / 保修信息</label>
+                        <input class="fa-input" id="f-remark" type="text" placeholder="选填">
+                    </div>
+                </div>
+            </div>
+            <div class="fa-modal-footer">
+                <button type="button" class="fa-btn fa-btn-default" data-close-modal="asset-modal">取消</button>
+                <button type="submit" class="fa-btn fa-btn-success">保存入库</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 管理自定义分类弹窗 -->
+<div class="fa-modal-backdrop" id="cat-modal">
+    <div class="fa-modal fa-modal-lg">
+        <div class="fa-modal-header">
+            <h3 class="fa-modal-title">✦ 管理自定义资产分类</h3>
+            <button type="button" class="fa-modal-close" data-close-modal="cat-modal">&times;</button>
+        </div>
+        <div class="fa-modal-body">
+            <form id="cat-form" style="padding:12px 14px;border-radius:5px;background:rgba(24,17,13,0.65);border:1px solid rgba(168,132,77,0.32);margin-bottom:14px;">
+                <input type="hidden" id="cf-id">
+                <div class="fa-form-row">
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="cf-name">分类名称 <span class="req">*</span></label>
+                        <input class="fa-input" id="cf-name" type="text" placeholder="如：房产、电子用品、生活用品、乐器..." required>
+                    </div>
+                    <div class="fa-form-group">
+                        <label class="fa-form-label" for="cf-en">英文装饰标（选填）</label>
+                        <input class="fa-input" id="cf-en" type="text" placeholder="如：HOBBY / GEAR">
+                    </div>
+                </div>
+                <div class="fa-form-row" style="margin-bottom:0;align-items:end;">
+                    <div class="fa-form-group" style="margin-bottom:0;">
+                        <label class="fa-form-label" for="cf-tone">标签色系</label>
+                        <select class="fa-select" id="cf-tone">
+                            <option value="brass">黄铜金 (Brass)</option>
+                            <option value="navy">藏青蓝 (Navy)</option>
+                            <option value="ochre">复古赭橙 (Ochre)</option>
+                            <option value="sage">复古墨绿 (Sage)</option>
+                            <option value="slate">暖烟灰棕 (Slate)</option>
+                        </select>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:end;">
+                        <div style="flex:1;">
+                            <label class="fa-form-label" for="cf-weigh">排序权重</label>
+                            <input class="fa-input" id="cf-weigh" type="number" value="50">
+                        </div>
+                        <button type="submit" class="fa-btn fa-btn-success" id="cf-submit" style="height:36px;">✦ 添加分类</button>
+                    </div>
+                </div>
+            </form>
+
+            <label class="fa-form-label">已有分类列表</label>
+            <div class="gm-strip-list" id="cat-manager-list" style="max-height:260px;overflow-y:auto;"></div>
+        </div>
+        <div class="fa-modal-footer">
+            <button type="button" class="fa-btn fa-btn-default" data-close-modal="cat-modal">完成关闭</button>
+        </div>
+    </div>
+</div>
+
+<script src="/static/admin/js/admin-table.js"></script>
+<script src="/static/admin/js/game-fx.js?v=2"></script>
+<script src="/static/admin/js/hei-uikit.js?v=1"></script>
+<script src="/static/admin/js/life-asset.js?v=1"></script>
+</body>
+</html>

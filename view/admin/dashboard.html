@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人生指挥大厅 - {$siteName}</title>
+    <link rel="stylesheet" href="/static/admin/css/admin.css?v=6">
+</head>
+<body>
+<div class="fa-page">
+
+    <!-- ================================================================
+         ZONE 1: 人生 RPG 指挥大厅（角色主视觉 + 真实数值 HUD + 功能拼贴）
+         ================================================================ -->
+    <section class="gm-lobby-stage">
+        <div class="gm-lobby-bg"></div>
+        <div class="gm-lobby-vignette"></div>
+        <div class="gm-char-hotspot" id="gm-char-hotspot" title="点击与首席档案官·薇拉互动（+1 信赖）"></div>
+        <span class="gm-corner gm-corner-tl"></span>
+        <span class="gm-corner gm-corner-tr"></span>
+        <span class="gm-corner gm-corner-bl"></span>
+        <span class="gm-corner gm-corner-br"></span>
+
+        <!-- 顶部玩家等级环 + 右上实时资源胶囊 -->
+        <div class="gm-lobby-top">
+            <div class="gm-commander-hud">
+                <div class="gm-lv-ring" data-open-route="/admin/life/character" data-open-title="角色属性" data-open-icon="user" style="cursor:pointer;" title="点击查看五维角色档案">
+                    <span class="gm-lv-num" id="hud-level">{$lifeProfile.level}</span>
+                    <span class="gm-lv-tag">LV</span>
+                </div>
+                <div>
+                    <div class="gm-cmd-name">
+                        <span>{$currentAdmin.nickname|default=$currentAdmin.username}</span>
+                        <span class="fa-pill fa-pill-danger" id="hud-title" style="font-size:11px;padding:1px 8px;">{$lifeProfile.title}</span>
+                    </div>
+                    <div class="gm-cmd-uid">
+                        <span>UID:{$uidCode}</span> &nbsp;·&nbsp;
+                        <span id="hud-exp-text">EXP {$lifeProfile.exp} / {$lifeProfile.next_exp}</span>
+                    </div>
+                    <div style="width:210px;height:5px;border-radius:3px;background:rgba(24,17,13,.8);border:1px solid rgba(168,132,77,.42);margin-top:5px;overflow:hidden;">
+                        <div id="hud-exp-bar" style="height:100%;width:{$lifeProfile.exp_pct}%;background:linear-gradient(90deg,#B95825,#E7D8B5);transition:width .4s ease;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gm-hud-resources">
+                <div class="gm-res-pill" data-open-route="/admin/life/shop" data-open-title="奖励商城" data-open-icon="cog" title="前往奖励商城兑换犒劳">
+                    <span class="gm-res-medal">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h5"/></svg>
+                    </span>
+                    <span class="gm-res-label">金币</span>
+                    <span class="gm-res-val" id="hud-gold" data-count-up="{$lifeProfile.gold}">{$lifeProfile.gold}</span>
+                    <span class="gm-res-plus">+</span>
+                </div>
+
+                <div class="gm-res-pill" data-open-route="/admin/life/goal" data-open-title="主线战役" data-open-icon="shield" title="达成主线战役获取星钻">
+                    <span class="gm-res-medal m-navy">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="12 2 20 9 12 22 4 9"/></svg>
+                    </span>
+                    <span class="gm-res-label">星钻</span>
+                    <span class="gm-res-val" id="hud-gems" data-count-up="{$lifeProfile.gems}">{$lifeProfile.gems}</span>
+                    <span class="gm-res-plus">+</span>
+                </div>
+
+                <div class="gm-res-pill" data-open-route="/admin/life/quest" data-open-title="委托大厅" data-open-icon="list" title="查看今日活跃度与宝箱">
+                    <span class="gm-res-medal m-ochre">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    </span>
+                    <span class="gm-res-label">活跃</span>
+                    <span class="gm-res-val" id="hud-ap">{$lifeProfile.daily_ap}</span>
+                    <span style="font-size:10.5px;color:var(--gm-muted);">/100</span>
+                </div>
+
+                <div class="gm-res-pill" data-open-route="/admin/life/focus" data-open-title="专注与手账" data-open-icon="history" title="查看连签与热力图">
+                    <span class="gm-res-medal m-sage">
+                        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                    </span>
+                    <span class="gm-res-label">连签</span>
+                    <span class="gm-res-val">{$lifeProfile.streak_days}天</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 大厅主体：左侧竖排圆环 + 中央薇拉互动对话 + 右侧功能拼贴卡 -->
+        <div class="gm-lobby-body">
+            <div class="gm-lobby-left">
+                <div class="gm-rail-medals">
+                    <button type="button" class="gm-rail-btn" data-open-route="/admin/life/quest" data-open-title="委托大厅" data-open-icon="list">
+                        <span class="gm-rail-circle">
+                            <svg class="icon-svg" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+                        </span>
+                        <span class="gm-rail-text">每日委托</span>
+                    </button>
+
+                    <button type="button" class="gm-rail-btn" data-open-route="/admin/life/shop" data-open-title="奖励商城" data-open-icon="cog">
+                        <span class="gm-rail-circle">
+                            <svg class="icon-svg" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+                        </span>
+                        <span class="gm-rail-text">奖励仓库</span>
+                    </button>
+
+                    <button type="button" class="gm-rail-btn" data-open-route="/admin/life/focus" data-open-title="专注与手账" data-open-icon="history">
+                        <span class="gm-rail-circle">
+                            <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><path d="M9 2h6"/></svg>
+                        </span>
+                        <span class="gm-rail-text">时光手账</span>
+                    </button>
+                </div>
+
+                <div class="gm-checkin-card" id="gm-checkin-card" title="点击完成今日执勤火漆签到（+5 信赖）">
+                    <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                        <img class="gm-mini-thumb" src="/static/admin/img/commander-avatar.jpg" alt="Archivist">
+                        <div style="min-width:0;">
+                            <span class="gm-mini-tag" id="gm-checkin-tag">每日执勤</span>
+                            <div class="gm-mini-title" id="gm-checkin-title">点击火漆签到</div>
+                        </div>
+                    </div>
+                    <span class="gm-checkin-stamp">已签</span>
+                </div>
+            </div>
+
+            <!-- 中央下方：立绘互动语音条 + 信赖度 -->
+            <div class="gm-lobby-center">
+                <div class="gm-dialogue-box" id="gm-dialogue-box" title="点击立绘或此处与薇拉互动">
+                    <div class="gm-dialogue-head">
+                        <span class="gm-dialogue-speaker">✦ 首席档案官 · 薇拉 (VERA)</span>
+                        <span class="gm-affinity-pill" id="gm-affinity-pill">信赖 Lv.1 · 0%</span>
+                    </div>
+                    <div class="gm-dialogue-text" id="gm-dialogue-text">{$firstVoiceLine}</div>
+                    <div class="gm-affinity-bar"><div class="gm-affinity-fill" id="gm-affinity-fill"></div></div>
+                </div>
+            </div>
+
+            <!-- 右侧二游功能拼贴指挥板（对标参考图 2 商城 / 角色 / 招募 / 出发） -->
+            <div class="gm-collage-deck">
+                <div class="gm-collage-grid">
+                    <div class="gm-collage-left-stack">
+                        <!-- 米白票据卡：奖励商城 -->
+                        <div class="gm-ticket-cream" data-open-route="/admin/life/shop" data-open-title="奖励商城" data-open-icon="cog">
+                            <div class="gm-ticket-title">
+                                <span>奖励商城</span>
+                                <span style="font-size:13px;color:#B95825;">✦ {$lifeProfile.gold}金</span>
+                            </div>
+                            <div class="gm-ticket-en">REWARD SHOP</div>
+                            <div class="gm-ticket-meta">
+                                <span>待核销背包 {$lifeProfile.bag_unused} 件</span>
+                                <span>兑换 ▸</span>
+                            </div>
+                        </div>
+
+                        <!-- 复古账簿卡：委托大厅 -->
+                        <div class="gm-ticket-ledger" data-open-route="/admin/life/quest" data-open-title="委托大厅" data-open-icon="list">
+                            <div class="gm-ticket-title">
+                                <span>委托大厅</span>
+                                <span style="font-size:13px;color:#E7D8B5;">{$dailyDoneCount}/{$dailyTotal}</span>
+                            </div>
+                            <div class="gm-ticket-en">QUESTS &amp; HABITS</div>
+                            <div class="gm-ticket-meta">
+                                <span>今日活跃 {$lifeProfile.daily_ap} / 100</span>
+                                <span>打卡 ▸</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 藏蓝竖卡：角色五维属性 -->
+                    <div class="gm-ticket-navy" data-open-route="/admin/life/character" data-open-title="角色属性" data-open-icon="user">
+                        <span class="gm-paperclip"></span>
+                        <div>
+                            <div class="gm-ticket-title" style="font-size:19px;">角色档案</div>
+                            <div class="gm-ticket-en" style="color:#C8D8EA;">ATTRIBUTES</div>
+                        </div>
+                        <div class="gm-navy-emblem">
+                            <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        </div>
+                        <div style="text-align:center;">
+                            <div style="font-family:var(--gm-font-serif);font-size:20px;font-weight:700;color:#FAF1D8;">综合 {$lifeProfile.total_power}</div>
+                            <div style="font-size:11px;color:#BDD0E6;margin-top:2px;">五维雷达与成就</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 底部通行证票据条：复古怀表专注钟 -->
+                <div class="gm-boarding-ticket" data-open-route="/admin/life/focus" data-open-title="专注与手账" data-open-icon="history">
+                    <div class="gm-bt-code">
+                        <span class="gm-bt-num">01</span>
+                        <span class="gm-bt-sub">FOCUS</span>
+                    </div>
+                    <div class="gm-bt-mid">
+                        <div class="gm-bt-title">复古怀表专注与手账</div>
+                        <div class="gm-bt-desc">开启番茄计时 · 自动结算经验与金币</div>
+                    </div>
+                    <div class="gm-bt-go">
+                        出发
+                        <span>READY</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================================================================
+         ZONE 2: 今日委托快捷领奖 + 五维属性雷达图与主线战役
+         ================================================================ -->
+    <div class="gm-section-bar">
+        <div class="gm-section-left">
+            <span class="gm-section-num">02</span>
+            <span class="gm-section-title">今日委托行动与五维成长</span>
+            <span class="gm-micro-en">DAILY QUESTS &amp; LIFE RADAR</span>
+        </div>
+        <span class="gm-four-dots"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="fa-grid-2">
+        <!-- 左栏：今日委托快捷打卡条 -->
+        <div class="fa-panel">
+            <div class="fa-panel-heading" style="padding-bottom:14px;">
+                <div class="gm-panel-head-row">
+                    <div>
+                        <h2 class="fa-panel-title">今日待办与习惯快捷打卡</h2>
+                        <p class="fa-panel-desc" style="margin-bottom:0;">在控制台直接点击「完成领取」即可实时结算经验、金币与属性点</p>
+                    </div>
+                    <button type="button" class="fa-btn fa-btn-default fa-btn-xs" data-open-route="/admin/life/quest" data-open-title="委托大厅" data-open-icon="list">全部委托 ▸</button>
+                </div>
+            </div>
+            <div class="fa-panel-body">
+                <div class="gm-strip-list" id="dash-quest-list">
+                    {volist name="quickQuests" id="q"}
+                    <div class="gm-strip-row {if $q.done_today}is-done-strip{/if}" data-quest-row="{$q.id}">
+                        <div class="gm-strip-main">
+                            <span class="gm-strip-pip {if $q.quest_type == 'main'}is-get{/if}"></span>
+                            <div class="gm-strip-info">
+                                <div class="gm-strip-title">
+                                    <span>{$q.title}</span>
+                                    <span class="fa-pill fa-pill-blue" style="padding:1px 7px;font-size:11px;">{$q.attr_name} +{$q.attr_delta}</span>
+                                    {if $q.streak > 0}
+                                    <span class="fa-pill fa-pill-danger" style="padding:1px 6px;font-size:11px;">🔥 {$q.streak}天</span>
+                                    {/if}
+                                </div>
+                                <div class="gm-strip-meta">
+                                    <span>+{$q.reward_exp} EXP</span>
+                                    <span>+{$q.reward_gold} 金币</span>
+                                    <span>+{$q.reward_ap} 活跃</span>
+                                </div>
+                            </div>
+                        </div>
+                        {if $q.done_today}
+                        <span class="fa-pill fa-pill-success">✦ 今日已达成</span>
+                        {else /}
+                        <button type="button" class="gm-strip-btn" data-quick-complete="{$q.id}">完成领取</button>
+                        {/if}
+                    </div>
+                    {/volist}
+                </div>
+            </div>
+        </div>
+
+        <!-- 右栏：五维人生属性雷达图 + 主线战役 -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="fa-panel">
+                <div class="fa-panel-heading" style="padding-bottom:12px;">
+                    <div class="gm-panel-head-row">
+                        <div>
+                            <h2 class="fa-panel-title">五维人生属性星盘</h2>
+                            <p class="fa-panel-desc" style="margin-bottom:0;">智慧 · 体魄 · 财富 · 魅力 · 意志 实时分布</p>
+                        </div>
+                        <button type="button" class="fa-btn fa-btn-default fa-btn-xs" data-open-route="/admin/life/character" data-open-title="角色属性" data-open-icon="user">完整档案 ▸</button>
+                    </div>
+                </div>
+                <div class="fa-panel-body">
+                    <div style="display:grid;grid-template-columns:165px 1fr;gap:14px;align-items:center;">
+                        <div id="dash-radar-box" style="display:flex;justify-content:center;"></div>
+                        <div class="gm-attr-list" style="gap:8px;">
+                            {volist name="lifeProfile.attributes" id="a"}
+                            <div class="gm-attr-item" style="padding:7px 10px;" data-open-route="/admin/life/character" data-open-title="角色属性" data-open-icon="user">
+                                <div class="gm-attr-top" style="margin-bottom:4px;font-size:12.5px;">
+                                    <span class="gm-attr-name">✦ {$a.name} <small style="color:var(--gm-muted);font-family:var(--gm-font-mono);">{$a.en}</small></span>
+                                    <span class="gm-attr-num" id="attr-val-{$a.key}">{$a.val}</span>
+                                </div>
+                                <div class="gm-gauge-track">
+                                    <div class="gm-gauge-fill" id="attr-bar-{$a.key}" style="width:{$a.pct}%;"></div>
+                                </div>
+                            </div>
+                            {/volist}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fa-panel">
+                <div class="fa-panel-heading" style="padding-bottom:12px;">
+                    <div class="gm-panel-head-row">
+                        <div>
+                            <h2 class="fa-panel-title">进行中的主线战役</h2>
+                            <p class="fa-panel-desc" style="margin-bottom:0;">关联子任务完成后自动推进战役进度</p>
+                        </div>
+                        <button type="button" class="fa-btn fa-btn-default fa-btn-xs" data-open-route="/admin/life/goal" data-open-title="主线战役" data-open-icon="shield">管理战役 ▸</button>
+                    </div>
+                </div>
+                <div class="fa-panel-body">
+                    <div class="gm-attr-list" style="gap:10px;">
+                        {volist name="activeGoals" id="g"}
+                        <div class="gm-attr-item" data-open-route="/admin/life/goal" data-open-title="主线战役" data-open-icon="shield">
+                            <div class="gm-attr-top">
+                                <span class="gm-attr-name">✦ {$g.title}</span>
+                                <span class="gm-attr-num">{$g.progress}%</span>
+                            </div>
+                            <div class="gm-gauge-track">
+                                <div class="gm-gauge-fill {if $g.progress >= 80}is-full{/if}" style="width:{$g.progress}%;"></div>
+                            </div>
+                            <div style="margin-top:5px;font-size:11.5px;color:var(--gm-muted);display:flex;justify-content:space-between;">
+                                <span>归属：{$g.attr_name}</span>
+                                <span>奖赏：+{$g.reward_exp} EXP · +{$g.reward_gems} 星钻</span>
+                            </div>
+                        </div>
+                        {/volist}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+window.DASH_VOICES = {$voiceLinesJson|raw};
+window.DASH_PROFILE = {$lifeProfileJson|raw};
+</script>
+<script src="/static/admin/js/admin-table.js"></script>
+<script src="/static/admin/js/game-fx.js?v=1"></script>
+{literal}
+<script>
+(function () {
+    'use strict';
+
+    // 1. 渲染原生 SVG 五维黄铜雷达图
+    function renderRadar(containerId, attrs, size) {
+        const box = document.getElementById(containerId);
+        if (!box || !Array.isArray(attrs) || attrs.length < 3) return;
+        const s = size || 164;
+        const cx = s / 2, cy = s / 2, maxR = s * 0.34;
+        const maxVal = Math.max(25, ...attrs.map(function (a) { return a.val; }));
+        const n = attrs.length;
+
+        function pt(i, ratio) {
+            const angle = -Math.PI / 2 + (Math.PI * 2 * i) / n;
+            return [cx + Math.cos(angle) * maxR * ratio, cy + Math.sin(angle) * maxR * ratio];
+        }
+
+        let rings = '';
+        [0.33, 0.66, 1].forEach(function (r) {
+            const pts = attrs.map(function (_, i) { return pt(i, r).join(','); }).join(' ');
+            rings += '<polygon points="' + pts + '" fill="none" stroke="rgba(168,132,77,0.34)" stroke-width="1"/>';
+        });
+
+        let axes = '', labels = '';
+        attrs.forEach(function (a, i) {
+            const p = pt(i, 1);
+            const lp = pt(i, 1.24);
+            axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(168,132,77,0.28)" stroke-width="1"/>';
+            labels += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 4).toFixed(1) + '" text-anchor="middle" fill="#E7D8B5" font-size="11" font-weight="700">' + a.name + '</text>';
+        });
+
+        const dataPts = attrs.map(function (a, i) {
+            return pt(i, Math.max(0.18, a.val / maxVal)).join(',');
+        }).join(' ');
+
+        const dots = attrs.map(function (a, i) {
+            const p = pt(i, Math.max(0.18, a.val / maxVal));
+            return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.2" fill="#E7D8B5" stroke="#B95825" stroke-width="1.5"/>';
+        }).join('');
+
+        box.innerHTML = '<svg width="' + s + '" height="' + s + '" viewBox="0 0 ' + s + ' ' + s + '">' +
+            rings + axes +
+            '<polygon points="' + dataPts + '" fill="rgba(185,88,37,0.38)" stroke="#E7D8B5" stroke-width="1.6"/>' +
+            dots + labels + '</svg>';
+    }
+
+    if (window.DASH_PROFILE && window.DASH_PROFILE.attributes) {
+        renderRadar('dash-radar-box', window.DASH_PROFILE.attributes, 166);
+    }
+
+    function syncProfileHud(p) {
+        if (!p) return;
+        document.getElementById('hud-level').textContent = p.level;
+        document.getElementById('hud-title').textContent = p.title;
+        document.getElementById('hud-exp-text').textContent = 'EXP ' + p.exp + ' / ' + p.next_exp;
+        document.getElementById('hud-exp-bar').style.width = p.exp_pct + '%';
+        document.getElementById('hud-gold').textContent = p.gold;
+        document.getElementById('hud-gems').textContent = p.gems;
+        document.getElementById('hud-ap').textContent = p.daily_ap;
+        if (p.attributes) {
+            p.attributes.forEach(function (a) {
+                const vEl = document.getElementById('attr-val-' + a.key);
+                const bEl = document.getElementById('attr-bar-' + a.key);
+                if (vEl) vEl.textContent = a.val;
+                if (bEl) bEl.style.width = a.pct + '%';
+            });
+            renderRadar('dash-radar-box', p.attributes, 166);
+        }
+    }
+
+    // 2. 打开父级标签页
+    document.querySelectorAll('[data-open-route]').forEach(function (el) {
+        el.addEventListener('click', function () {
+            HeiUI.openParentTab(el.getAttribute('data-open-route'), el.getAttribute('data-open-title'), el.getAttribute('data-open-icon'));
+        });
+    });
+
+    // 3. 控制台内一键完成今日委托
+    document.querySelectorAll('[data-quick-complete]').forEach(function (btn) {
+        btn.addEventListener('click', async function (e) {
+            e.stopPropagation();
+            const id = parseInt(btn.getAttribute('data-quick-complete'), 10);
+            btn.disabled = true;
+            try {
+                const res = await HeiUI.request('/admin/life/quest/complete', { method: 'POST', data: { id: id } });
+                const d = res.data || {};
+                if (window.HeiGameFX) {
+                    HeiGameFX.sfx.chime();
+                    HeiGameFX.spawnBurst(e.clientX, e.clientY, '+' + d.exp_delta + ' EXP · +' + d.gold_delta + '金');
+                }
+                HeiUI.toast(res.msg || '委托完成！', 'success');
+                if (d.leveled_up) {
+                    HeiUI.toast('✦ 恭喜升级！指挥官已晋升至 Lv.' + d.new_level + '！', 'success');
+                }
+                if (d.profile) syncProfileHud(d.profile);
+                const badge = document.createElement('span');
+                badge.className = 'fa-pill fa-pill-success';
+                badge.textContent = '✦ 今日已达成';
+                btn.replaceWith(badge);
+            } catch (err) {
+                btn.disabled = false;
+            }
+        });
+    });
+
+    // 4. 薇拉互动语音 + 信赖度系统
+    const AFFINITY_KEY = 'heitask_vera_affinity';
+    const baseVoices = Array.isArray(window.DASH_VOICES) ? window.DASH_VOICES.slice() : [];
+    baseVoices.push(
+        '需要安排新的习惯委托吗？哪怕每天只前进 1%，一年后也是惊人的飞跃。',
+        '努力之后别忘了去奖励商城给自己兑换一份正当的犒劳哦，指挥官。'
+    );
+    let voiceIdx = 0;
+
+    const dialogueBox  = document.getElementById('gm-dialogue-box');
+    const dialogueText = document.getElementById('gm-dialogue-text');
+    const charHotspot  = document.getElementById('gm-char-hotspot');
+    const affinityPill = document.getElementById('gm-affinity-pill');
+    const affinityFill = document.getElementById('gm-affinity-fill');
+
+    function getAffinityPoints() {
+        return Math.max(0, parseInt(localStorage.getItem(AFFINITY_KEY) || '8', 10) || 0);
+    }
+
+    function renderAffinity() {
+        const pts = getAffinityPoints();
+        const level = Math.min(10, Math.floor(pts / 10) + 1);
+        const pct = level >= 10 ? 100 : (pts % 10) * 10;
+        if (affinityPill) affinityPill.textContent = level >= 10 ? '信赖 MAX · ✦' : ('信赖 Lv.' + level + ' · ' + pct + '%');
+        if (affinityFill) affinityFill.style.width = Math.max(8, pct) + '%';
+    }
+
+    function addAffinity(delta, x, y, customLine) {
+        const prevLevel = Math.floor(getAffinityPoints() / 10) + 1;
+        const nextPts = getAffinityPoints() + delta;
+        localStorage.setItem(AFFINITY_KEY, String(nextPts));
+        const nextLevel = Math.floor(nextPts / 10) + 1;
+        renderAffinity();
+
+        if (window.HeiGameFX && x && y) HeiGameFX.spawnBurst(x, y, '+' + delta + ' 信赖 ✦');
+        if (nextLevel > prevLevel && nextLevel <= 10) {
+            if (window.HeiGameFX) HeiGameFX.sfx.chime();
+            HeiUI.toast('✦ 与首席档案官·薇拉的信赖提升至 Lv.' + nextLevel + '！', 'success');
+        }
+        const line = customLine || baseVoices[(++voiceIdx) % baseVoices.length];
+        if (dialogueText) {
+            if (window.HeiGameFX) HeiGameFX.typewriter(dialogueText, line, 22);
+            else dialogueText.textContent = line;
+        }
+    }
+
+    renderAffinity();
+    if (dialogueText && window.HeiGameFX) HeiGameFX.typewriter(dialogueText, dialogueText.textContent, 20);
+    if (dialogueBox) dialogueBox.addEventListener('click', function (e) { addAffinity(1, e.clientX, e.clientY); });
+    if (charHotspot) charHotspot.addEventListener('click', function (e) { addAffinity(1, e.clientX, e.clientY); });
+
+    // 5. 每日执勤火漆签到
+    const CHECKIN_DATE_KEY = 'heitask_checkin_date';
+    const CHECKIN_STREAK_KEY = 'heitask_checkin_streak';
+    const checkinCard  = document.getElementById('gm-checkin-card');
+    const checkinTag   = document.getElementById('gm-checkin-tag');
+    const checkinTitle = document.getElementById('gm-checkin-title');
+
+    function todayKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    }
+
+    function syncCheckinUi() {
+        const done = localStorage.getItem(CHECKIN_DATE_KEY) === todayKey();
+        const streak = parseInt(localStorage.getItem(CHECKIN_STREAK_KEY) || '0', 10) || 0;
+        if (checkinCard) checkinCard.classList.toggle('is-checked', done);
+        if (checkinTag) checkinTag.textContent = done ? ('连签 ' + Math.max(1, streak) + ' 天') : '每日执勤';
+        if (checkinTitle) checkinTitle.textContent = done ? '今日已盖章' : '点击火漆签到';
+    }
+
+    syncCheckinUi();
+    if (checkinCard) {
+        checkinCard.addEventListener('click', function (e) {
+            const today = todayKey();
+            if (localStorage.getItem(CHECKIN_DATE_KEY) === today) {
+                HeiUI.toast('今日已完成执勤火漆签到！', 'info');
+                return;
+            }
+            const nextStreak = (parseInt(localStorage.getItem(CHECKIN_STREAK_KEY) || '0', 10) || 0) + 1;
+            localStorage.setItem(CHECKIN_DATE_KEY, today);
+            localStorage.setItem(CHECKIN_STREAK_KEY, String(nextStreak));
+            syncCheckinUi();
+            if (window.HeiGameFX) HeiGameFX.sfx.stamp();
+            addAffinity(5, e.clientX, e.clientY, '火漆已盖章！欢迎开启第 ' + nextStreak + ' 天的成长征程！');
+            HeiUI.toast('✦ 执勤签到成功！连签第 ' + nextStreak + ' 天，信赖 +5', 'success');
+        });
+    }
+})();
+</script>
+{/literal}
+</body>
+</html>
